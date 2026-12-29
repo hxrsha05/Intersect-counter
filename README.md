@@ -29,7 +29,7 @@ Outlet + Billing Data → Cleaning → Priority List → Counter Visit → Owner
 
 ## Demo Sign-in
 
-One sign-in page at `/login`. The account decides which page opens. Every account uses the password `saathi123` (change it with `DEMO_PASSWORD`).
+One sign-in page at `/login`. The account decides which page opens. Every account uses the password `saathi123`.
 
 | Role | Email | Opens |
 |------|-------|-------|
