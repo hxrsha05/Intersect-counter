@@ -9,13 +9,17 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com)
 
+### [Open the live app](https://intersect-counter.onrender.com)
+
+Free hosting: the first load can take up to a minute. Sign-in details are below.
+
 </div>
 
 ---
 
 ## Overview
 
-ShopSaathi is a phone-sized web app for BDMs (business development managers) who visit mobile retail outlets. It ranks each BDM's outlets and guides the conversation at the counter. The shop owner signs in to get a visit code and see what was promised, and the manager sees what happened.
+ShopSaathi is a phone-friendly web app for BDMs (business development managers) who visit mobile retail outlets. It ranks each BDM's outlets and guides the conversation at the counter. The shop owner signs in to get a visit code and see what was promised, and the manager sees what happened.
 
 ```
 Outlet + Billing Data → Cleaning → Priority List → Counter Visit → Owner Code → Manager View
@@ -38,6 +42,10 @@ Other salespeople use their first name, and other owners use their outlet code. 
 ---
 
 ## Features
+
+### For everyone
+- **A dashboard per role**, in one shared design
+- **Light and dark themes**, remembered on the device
 
 ### For the BDM
 - **Priority list**: outlets ordered by money at stake and time since the last logged visit, with the reason in plain words
@@ -101,8 +109,10 @@ Intersect-counter/
 ├── static/
 │   ├── index.html    # landing page
 │   ├── login.html
-│   ├── app.html      # BDM and manager screens
+│   ├── app.html      # BDM dashboard and visit screen
+│   ├── manager.html
 │   ├── owner.html
+│   ├── theme.js      # light and dark switch
 │   ├── lang.js       # translations
 │   ├── icon.svg
 │   └── vendor/       # Leaflet
