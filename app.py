@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import auth
 import data
 
 ROOT = Path(__file__).parent
@@ -46,6 +47,8 @@ NO_CODE_REASONS = ["Owner not available", "Shop closed", "No phone / no signal",
                    "Owner declined"]
 
 DATA = data.load()
+USERS = auth.accounts(DATA)
+CODE_MINUTES = 10
 
 
 def db():
@@ -55,7 +58,8 @@ def db():
         CREATE TABLE IF NOT EXISTS visit(
             id INTEGER PRIMARY KEY, outlet TEXT, bdm TEXT, started TEXT, saved TEXT,
             confirmed INTEGER, body TEXT);
-        CREATE TABLE IF NOT EXISTS code(outlet TEXT PRIMARY KEY, code TEXT, tries INTEGER);
+        CREATE TABLE IF NOT EXISTS owner_code(
+            outlet TEXT PRIMARY KEY, code TEXT, tries INTEGER, bdm TEXT, sent TEXT);
     """)
     return conn
 
@@ -113,23 +117,46 @@ def manager(conn):
     return {"bdms": rows, "recent": visits[:30]}
 
 
-def issue_code(outlet, conn):
-    if not DATA["outlets"][outlet]["phone"]:
-        raise ValueError("No usable phone number for this outlet")
+def live_code(outlet, conn):
+    """The unexpired code for an outlet, or None."""
+    oldest = (dt.datetime.now() - dt.timedelta(minutes=CODE_MINUTES)).isoformat()
+    return conn.execute("SELECT * FROM owner_code WHERE outlet=? AND sent>? AND tries<3",
+                        (outlet, oldest)).fetchone()
+
+
+def issue_code(outlet, bdm, conn):
+    """Put a code on the owner's page. The BDM never receives it."""
+    o = DATA["outlets"].get(outlet)
+    if not o or o["bdm"] != bdm:
+        raise ValueError("Outlet is not in this territory")
     code = f"{secrets.randbelow(10000):04d}"
-    conn.execute("REPLACE INTO code VALUES(?,?,0)", (outlet, code))
-    return code
+    conn.execute("REPLACE INTO owner_code VALUES(?,?,0,?,?)",
+                 (outlet, code, bdm, dt.datetime.now().isoformat()))
+    return {"sent": True}
 
 
 def check_code(outlet, given, conn):
-    row = conn.execute("SELECT * FROM code WHERE outlet=?", (outlet,)).fetchone()
-    if not row or row["tries"] >= 3:
+    row = live_code(outlet, conn)
+    if not row:
         raise ValueError("Send a new code")
     if not secrets.compare_digest(row["code"].encode(), given.encode()):
-        conn.execute("UPDATE code SET tries=tries+1 WHERE outlet=?", (outlet,))
+        conn.execute("UPDATE owner_code SET tries=tries+1 WHERE outlet=?", (outlet,))
         conn.commit()
         raise ValueError("Wrong code")
-    conn.execute("DELETE FROM code WHERE outlet=?", (outlet,))
+    conn.execute("DELETE FROM owner_code WHERE outlet=?", (outlet,))
+
+
+def owner_view(outlet, conn):
+    """Only what concerns the shop: no internal notes, rankings or log remarks."""
+    o = DATA["outlets"][outlet]
+    row = live_code(outlet, conn)
+    visits = [{**{k: v.get(k) for k in ("saved", "confirmed", "blocker", "action",
+                                        "nextUnits", "collected")},
+               "bdm_name": DATA["bdms"][v["bdm"]]["name"]}
+              for v in saved_visits(conn, "WHERE outlet=?", (outlet,))[:10]]
+    pending = row and {"code": row["code"], "bdm_name": DATA["bdms"][row["bdm"]]["name"]}
+    return {"name": o["name"], "owner": o["owner"], "code": o["code"], "town": o["town"],
+            "units": o["units"], "months": o["months"], "pending": pending, "visits": visits}
 
 
 def save_visit(p, conn):
@@ -158,6 +185,10 @@ def save_visit(p, conn):
     return {"confirmed": bool(code)}
 
 
+PAGES = {"/login": "/login.html", "/bdm": "/app.html", "/manager": "/app.html",
+         "/owner": "/owner.html"}
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "static"), **kwargs)
@@ -167,13 +198,21 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
-    def api(self, fn):
+    def api(self, fn, *roles):
+        """Run fn(conn, user) if the signed-in user has one of the roles."""
+        token = self.headers.get("Authorization", "").removeprefix("Bearer ")
+        user = auth.SESSIONS.get(token)
+        if not user:
+            return self.reply({"error": "Please sign in"}, 401)
+        if user["role"] not in roles:
+            return self.reply({"error": "Not allowed for this account"}, 403)
         conn = db()
         try:
-            result = fn(conn)
+            result = fn(conn, user)
             conn.commit()
             self.reply(result)
         except KeyError:
@@ -187,15 +226,25 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/api/setup":
-            self.reply({"bdms": list(DATA["bdms"].values()), "blockers": BLOCKERS,
-                        "noCodeReasons": NO_CODE_REASONS, "asOf": data.AS_OF.isoformat()})
+            self.api(lambda c, u: {
+                "bdm": DATA["bdms"].get(u.get("bdm")), "blockers": BLOCKERS,
+                "noCodeReasons": NO_CODE_REASONS, "asOf": data.AS_OF.isoformat()},
+                "bdm", "manager")
         elif url.path == "/api/today":
-            self.api(lambda c: today(q.get("bdm"), c))
+            self.api(lambda c, u: today(u["bdm"], c), "bdm")
         elif url.path == "/api/outlet":
-            self.api(lambda c: outlet_detail(q.get("code"), c))
+            def own_outlet(c, u):
+                if DATA["outlets"][q.get("code")]["bdm"] != u["bdm"]:
+                    raise ValueError("Outlet is not in this territory")
+                return outlet_detail(q["code"], c)
+            self.api(own_outlet, "bdm")
         elif url.path == "/api/manager":
-            self.api(manager)
+            self.api(lambda c, u: manager(c), "manager")
+        elif url.path == "/api/owner":
+            self.api(lambda c, u: owner_view(u["outlet"], c), "owner")
         else:
+            if url.path in PAGES:
+                self.path = PAGES[url.path]
             super().do_GET()
 
     def do_POST(self):
@@ -208,11 +257,16 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             return self.reply({"error": "Bad request"}, 400)
-        if self.path == "/api/code":
-            # A real build would SMS the owner. The demo shows the code on screen.
-            self.api(lambda c: {"demoCode": issue_code(p.get("outlet"), c)})
+        if self.path == "/api/login":
+            try:
+                self.reply(auth.sign_in(USERS, p.get("email", ""), p.get("password", "")))
+            except PermissionError as e:
+                self.reply({"error": str(e)}, 401)
+        elif self.path == "/api/code":
+            self.api(lambda c, u: issue_code(p.get("outlet"), u["bdm"], c), "bdm")
         elif self.path == "/api/visits":
-            self.api(lambda c: save_visit(p, c))
+            # The BDM comes from the session, never from the request.
+            self.api(lambda c, u: save_visit({**p, "bdm": u["bdm"]}, c), "bdm")
         else:
             self.reply({"error": "Not found"}, 404)
 

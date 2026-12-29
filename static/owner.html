@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopSaathi | Your shop</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><button id="out">Sign out</button></header>
+<main id="main">Loading…</main>
+<script src="lang.js"></script>
+<script src="common.js"></script>
+<script>
+let shown = '';
+async function show(force) {
+  const o = await api('/api/owner');
+  const next = JSON.stringify(o) + lang;
+  if (next === shown && !force) return;
+  shown = next;
+  $('#main').innerHTML = `<div class="card"><b>${esc(o.name)}</b><div class="mute">${esc(o.owner)} · ${esc(o.code)} · ${esc(o.town)}</div></div>
+    <div class="card"><b>${esc(t('Your visit code'))}</b>${o.pending
+      ? `<div class="code">${esc(o.pending.code)}</div><div class="mute">${esc(o.pending.bdm_name)}</div>
+         <div class="flag">${esc(t('Read this out only after the discussion is finished.'))}</div>`
+      : `<div class="mute">${esc(t('No code waiting.'))}</div>`}</div>
+    <h2>${esc(t('What was promised to you'))}</h2>
+    ${o.visits.map(v => `<div class="card"><b>${esc(v.action || '—')}</b>
+      <div class="mute">${esc(v.saved.slice(0, 10))} · ${esc(v.bdm_name)}</div>
+      <div class="mute">${esc(t('Next order (units)'))}: ${esc(v.nextUnits || '—')} · ${esc(t('Amount collected (₹)'))}: ${rupees(v.collected || 0)}</div></div>`).join('')
+      || `<div class="card mute">${esc(t('No visits yet.'))}</div>`}
+    <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(o.units, o.months)}</div>`;
+}
+if (session?.role !== 'owner') signOut();
+else { languagePicker(() => show(true)); show(); setInterval(show, 3000); }
+</script>
+</body>
+</html>

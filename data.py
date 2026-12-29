@@ -203,4 +203,4 @@ def add_flags(outlets):
     if not all(o["phone"] for o in outlets.values()):
         for o in outlets.values():
             if not o["phone"]:
-                o["flags"].append("No usable phone: owner cannot confirm by code")
+                o["flags"].append("No usable phone number on record")

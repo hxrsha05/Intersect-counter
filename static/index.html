@@ -3,250 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ShopSaathi</title>
+<title>ShopSaathi | A visit companion for field sales</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="vendor/leaflet.css">
-<style>
-  :root{--ink:#14202e;--mute:#5d6b79;--line:#e3e8ef;--bg:#eef2f8;--card:#fff;--brand:#2547d0;--bad:#c62828;--ok:#168a4a;--warn:#a86500}
-  *{box-sizing:border-box}
-  body{margin:0;font:16px/1.5 system-ui,"Nirmala UI",sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:linear-gradient(120deg,#1b2a78,#2f62e6);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px #1b2a7840}
-  header b{flex:1;font-size:20px;letter-spacing:.3px}
-  header select,header button{width:auto;margin:0;padding:6px;font-size:14px}
-  main{max-width:560px;margin:auto;padding:12px}
-  .wide{max-width:900px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #14202e0d}
-  .tap{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit;border-left:5px solid var(--c,var(--line));transition:transform .12s}
-  .tap:hover{transform:translateY(-2px);box-shadow:0 6px 16px #14202e1a}
-  .s-quiet{--c:#c62828}.s-dropping{--c:#ef7d00}.s-growing{--c:#168a4a}.s-steady{--c:#2f62e6}.s-never{--c:#8a94a3}
-  .tiles{display:flex;gap:8px;margin-bottom:8px}
-  .tiles div{flex:1;background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;border-top:4px solid var(--c);box-shadow:0 2px 8px #14202e0d;font-size:12px;color:var(--mute)}
-  .tiles b{display:block;font-size:28px;line-height:1.2;color:var(--c)}
-  .mix{display:flex;height:14px;border-radius:7px;overflow:hidden}
-  .mix i{background:var(--c)}
-  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}
-  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
-  #map{height:300px;border-radius:10px;z-index:0}
-  h2{font-size:17px;margin:16px 0 8px}
-  .mute{color:var(--mute);font-size:14px}
-  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;text-transform:uppercase;color:#fff;background:var(--c,#8a94a3)}
-  .flag{color:var(--warn);font-size:14px}
-  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:#fff;color:var(--ink)}
-  button{cursor:pointer}
-  button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button{width:auto;padding:6px 12px;font-size:14px;margin:0;border-radius:20px}
-  .chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
-  .bars{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:8px}
-  .bars div{flex:1;text-align:center;font-size:12px}
-  .bars i{display:block;background:linear-gradient(#5b86f0,#2547d0);border-radius:6px 6px 0 0;min-height:2px}
-  .meter{background:var(--line);border-radius:6px;height:8px;min-width:80px}
-  .meter i{display:block;height:8px;border-radius:6px;background:var(--brand)}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
-  .scroll{overflow-x:auto}
-  .error{color:var(--bad);font-weight:600}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><select id="who" aria-label="BDM"></select><button id="mgr">Manager</button></header>
-<main id="main">Loading…</main>
-<script src="vendor/leaflet.js"></script>
-<script src="lang.js"></script>
+<nav><b><img src="icon.svg" alt="" width="26" height="26">ShopSaathi</b><a class="link" href="#visit">How a visit works</a><a class="link" href="#roles">Who it is for</a><a class="link" href="#data">The problem</a><a class="btn" href="/login">Sign in</a></nav>
+<main class="wrap">
+  <div class="hero">
+    <div class="beams"><i></i><i></i><i></i></div>
+    <h1>Walk in knowing<br>what to talk about.</h1>
+    <p class="sub">ShopSaathi tells a salesperson which shop to visit, what changed since last month and what was promised. The shop owner confirms the visit.</p>
+    <div class="actions"><a class="btn" href="/login">Sign in</a><a class="btn ghost" href="#visit">See how it works</a></div>
+    <div class="panel window reveal"><header>Go to these first</header>
+      <div class="row" style="--c:#ef7d00"><span class="pill">dropping</span><div>Sri Krishna Electronics<small>Billed 12 in July against about 20 a month before</small></div></div>
+      <div class="row" style="--c:#c62828"><span class="pill">quiet</span><div>Meenakshi Mobiles<small>Nothing billed for two months or more</small></div></div>
+      <div class="row" style="--c:#168a4a"><span class="pill">growing</span><div>New Star Mobiles<small>Up: 42 in July against about 21 before</small></div></div>
+    </div>
+  </div>
+  <section id="visit"><h2>One visit, four steps</h2>
+    <div class="grid">
+      <div class="panel reveal"><span class="step">1</span><h3>Pick the shop</h3><p>Outlets are ordered by money at stake and time since the last visit, with the reason in plain words.</p></div>
+      <div class="panel reveal"><span class="step">2</span><h3>Have the conversation</h3><p>Last month against the month before, and at most five points for that type of outlet.</p></div>
+      <div class="panel reveal"><span class="step">3</span><h3>Agree what happens next</h3><p>What is holding the shop back, what the company will do, the collection and the next order.</p></div>
+      <div class="panel reveal"><span class="step">4</span><h3>Owner confirms</h3><p>A code appears on the owner’s page. The owner reads it out and the salesperson enters it.</p></div>
+    </div></section>
+  <section id="roles"><h2>Three people, three views</h2>
+    <div class="grid">
+      <div class="panel reveal"><h3>Salesperson</h3><p>A priority list, a territory map, six languages and last visit’s promise.</p></div>
+      <div class="panel reveal"><h3>Manager</h3><p>Who visited priority outlets, which visits the owner confirmed, and overlapping entries in the old log.</p></div>
+      <div class="panel reveal"><h3>Shop owner</h3><p>The visit code, what was promised to the shop, and its own billing by month.</p></div>
+    </div></section>
+  <section id="data"><h2>Built from the problem in the data</h2>
+    <div class="grid">
+      <div class="panel reveal"><div class="num">87%</div><p>of billing value comes from the top fifth of outlets, which got fewer logged visits than outlets that never billed.</p></div>
+      <div class="panel reveal"><div class="num">610</div><p>check-ins in the old log start before the same salesperson’s previous visit had ended.</p></div>
+      <div class="panel reveal"><div class="num">14</div><p>outlets have a recorded location in the sea. They are flagged, not guessed.</p></div>
+    </div></section>
+  <section style="text-align:center"><h2>Start with your next counter</h2><p class="sub">One sign-in for salespeople, managers and shop owners.</p><a class="btn" href="/login">Sign in</a></section>
+</main>
+<footer>ShopSaathi. A build task by Sri Harshavardhan Palaniswamy J, using fake data.</footer>
 <script>
-const $ = s => document.querySelector(s);
-const main = $('#main');
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rupees = v => '₹' + Math.round(v).toLocaleString('en-IN');
-let setup, bdm, listData;
-
-async function api(path, body) {
-  const r = await fetch(path, body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error || 'Something went wrong');
-  return j;
-}
-
-const SEGMENTS = ['quiet', 'dropping', 'growing', 'steady', 'never'];
-const COLOURS = {quiet: '#c62828', dropping: '#ef7d00', growing: '#168a4a', steady: '#2f62e6', never: '#8a94a3'};
-const tag = s => `<span class="tag s-${esc(s)}">${esc(t(s))}</span>`;
-const flags = list => list.map(f => `<div class="flag">⚠ ${esc(tSentence(f))}</div>`).join('');
-const bars = (values, months) => {
-  const max = Math.max(...values, 1);
-  return `<div class="bars">${values.map((u, i) => `<div>${u}<i style="height:${u / max * 75}px"></i>${esc(months[i].slice(5))}</div>`).join('')}</div>`;
-};
-
-const card = o => `<button class="card tap s-${esc(o.segment)}" data-code="${esc(o.code)}">
-  ${tag(o.segment)} <b>${esc(o.name)}</b>
-  <div>${esc(tSentence(o.reason))}</div>
-  <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.days_since == null ? t('never visited') : t('last logged {0} days ago', o.days_since))}${o.stake ? ' · ' + esc(t('{0}/month at stake', rupees(o.stake))) : ''}</div>
-  ${flags(o.flags)}</button>`;
-
-function drawMap(outlets) {
-  const located = outlets.filter(o => o.lat != null);
-  if (!located.length) return $('#map').remove();
-  const map = L.map('map', {scrollWheelZoom: false});
-  // Street tiles need internet; the dots still show without it.
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap', maxZoom: 19}).addTo(map);
-  located.forEach(o => L.circleMarker([o.lat, o.lon], {radius: 7, weight: 1, color: '#fff', fillColor: COLOURS[o.segment], fillOpacity: .9})
-    .addTo(map).bindTooltip(esc(o.name)).on('click', () => showOutlet(o.code)));
-  map.fitBounds(located.map(o => [o.lat, o.lon]), {padding: [20, 20]});
-}
-
-async function showToday() {
-  main.className = '';
-  listData = await api('/api/today?bdm=' + encodeURIComponent(bdm));
-  const c = listData.counts;
-  const total = listData.all.length || 1;
-  const tile = (n, label, colour) => `<div style="--c:${colour}"><b>${n}</b>${esc(t(label))}</div>`;
-  main.innerHTML = `<div class="tiles">${tile(c.quiet || 0, 'gone quiet', COLOURS.quiet)}${tile(c.dropping || 0, 'dropping', COLOURS.dropping)}${tile(listData.done, 'visited this week', COLOURS.growing)}</div>
-    <p class="mute">${esc(t('As of'))} ${esc(setup.asOf)}</p>
-    <input id="find" placeholder="${esc(t('Search all my outlets (name, code, town)'))}">
-    <div id="results"></div>
-    <h2>${esc(t('Go to these first'))}</h2>${listData.today.map(card).join('')}
-    <h2>${esc(t('My territory'))}</h2>
-    <div class="card"><div id="map"></div><div class="mute">${esc(t('Tap a dot to open the outlet'))}</div>
-      <div class="flag">${esc(t('{0} outlets are not on the map: location missing or wrong', listData.all.filter(o => o.lat == null).length))}</div>
-      <div class="mix">${SEGMENTS.map(s => `<i class="s-${s}" style="width:${100 * (c[s] || 0) / total}%"></i>`).join('')}</div>
-      <div class="legend">${SEGMENTS.map(s => `<span class="s-${s}">${esc(t(s))} ${c[s] || 0}</span>`).join('')}</div></div>
-    <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(listData.trend, listData.months)}</div>`;
-  drawMap(listData.all);
-  $('#find').oninput = e => {
-    const q = e.target.value.trim().toLowerCase();
-    $('#results').innerHTML = q.length < 2 ? '' : listData.all
-      .filter(o => (o.name + o.code + o.town).toLowerCase().includes(q)).slice(0, 10).map(card).join('') || `<p class="mute">${esc(t('No match'))}</p>`;
-  };
-  scrollTo(0, 0);
-}
-
-function lastTime(previous) {
-  if (!previous.length) return '';
-  const v = previous[0];
-  return `<div class="card" style="border-color:var(--brand)"><b>${esc(t('Last time ({0})', v.saved.slice(0, 10)))}</b>
-    <div>${esc(t('What is holding them back?'))} ${esc(t(v.blocker || '—'))}</div>
-    <div>${esc(t('We promised'))}: <b>${esc(v.action || '—')}</b></div>
-    <div class="mute">${esc(t('Next order (units)'))}: ${esc(v.nextUnits || '—')} · ${esc(t('Amount collected (₹)'))}: ${rupees(v.collected || 0)}</div>
-    <div class="mute">${esc(t('Start by telling the owner what happened to that promise.'))}</div></div>`;
-}
-
-async function showOutlet(code) {
-  const o = await api('/api/outlet?code=' + encodeURIComponent(code));
-  const draftKey = 'draft-' + code;
-  const saved = JSON.parse(localStorage.getItem(draftKey) || '{}');
-  const d = {checks: o.checklist.map(() => ''), started: new Date().toISOString(), ...saved};
-  const keep = () => localStorage.setItem(draftKey, JSON.stringify(d));
-  const diff = o.units.at(-1) - o.units.at(-2);
-  const chips = (name, options, current) => `<div class="chips" data-name="${name}">${options.map(x =>
-    `<button type="button" data-v="${esc(x)}" aria-pressed="${x === current}">${esc(t(x))}</button>`).join('')}</div>`;
-
-  main.innerHTML = `<button id="back">${esc(t('← Back'))}</button>
-  <div class="card">${tag(o.segment)} <b>${esc(o.name)}</b>
-    <div>${esc(o.owner)}${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
-    <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.town)} · ${esc(t('Credit'))}: ${esc(o.credit)}</div>
-    <div>${esc(tSentence(o.reason))}</div>
-    ${flags(o.flags)}</div>
-  ${lastTime(o.previous)}
-  <div class="card"><b>${esc(t('July: {0} units', o.units.at(-1)))}</b> <span class="mute">${esc(t('June: {0}', o.units.at(-2)))} (${diff >= 0 ? '+' : ''}${diff})</span>
-    ${bars(o.units, o.months)}</div>
-  <h2>${esc(t('Talk through these {0}', o.checklist.length))}</h2>
-  ${o.checklist.map((item, i) => `<div class="card">${i + 1}. ${esc(t(item))}${chips('check' + i, ['Fine', 'Problem', 'Not discussed'], d.checks[i])}</div>`).join('')}
-  <div class="card"><b>${esc(t('What is holding them back?'))}</b>${chips('blocker', setup.blockers, d.blocker)}
-    <label>${esc(t('What will we do about it?'))}<textarea id="action" maxlength="300">${esc(d.action)}</textarea></label>
-    <label>${esc(t('Amount collected (₹)'))}<input id="collected" type="number" min="0" value="${esc(d.collected)}"></label>
-    <label>${esc(t('Next order (units)'))}<input id="nextUnits" type="number" min="0" value="${esc(d.nextUnits)}"></label>
-    <label>${esc(t('Note'))}<input id="note" maxlength="300" value="${esc(d.note)}"></label></div>
-  <div class="card"><b>${esc(t('Owner confirms'))}</b>
-    <div class="mute">${esc(t('The owner reads you the code sent to their phone.'))}</div>
-    <button type="button" id="send" ${o.phone ? '' : 'disabled'}>${esc(t('Send code to owner'))}</button>
-    <div id="demo" class="flag"></div>
-    <input id="code" inputmode="numeric" maxlength="4" placeholder="${esc(t('4-digit code'))}">
-    <label class="mute">${esc(t('No code? Say why (saved as unconfirmed)'))}
-      <select id="noCodeReason"><option value="">—</option>${setup.noCodeReasons.map(r => `<option value="${esc(r)}" ${r === d.noCodeReason ? 'selected' : ''}>${esc(t(r))}</option>`).join('')}</select></label>
-    <div id="err" class="error"></div>
-    <button type="button" class="primary" id="save">${esc(t('Save visit'))}</button></div>
-  <details class="card"><summary>Past log entries (${o.history.length})</summary>${o.history.map(h =>
-    `<div class="mute">${esc(h.date)} ${esc(h.time)} · ${esc(h.bdm)} · ${esc(h.minutes || '?')} min · ${esc(h.purpose)} · ${esc(h.remarks)}</div>`).join('')}</details>
-  <details class="card"><summary>Supplied row, before cleaning</summary><table>${Object.entries(o.raw).map(([k, v]) =>
-    `<tr><th>${esc(k)}</th><td>${esc(v) || '<i>blank</i>'}</td></tr>`).join('')}</table></details>`;
-
-  $('#back').onclick = showToday;
-  main.querySelectorAll('.chips').forEach(group => group.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const n = group.dataset.name;
-    if (n === 'blocker') d.blocker = b.dataset.v; else d.checks[+n.slice(5)] = b.dataset.v;
-    keep();
-  });
-  ['action', 'collected', 'nextUnits', 'note', 'noCodeReason'].forEach(id => $('#' + id).oninput = e => { d[id] = e.target.value; keep(); });
-  $('#send').onclick = async () => {
-    try {
-      const r = await api('/api/code', {outlet: code});
-      $('#demo').textContent = t("DEMO ONLY: the owner's phone would show {0}", r.demoCode);
-    } catch (e) { $('#err').textContent = t(e.message); }
-  };
-  $('#save').onclick = async () => {
-    $('#err').textContent = '';
-    $('#save').disabled = true;
-    try {
-      const r = await api('/api/visits', {...d, outlet: code, bdm: o.bdm, code: $('#code').value, distance: await distanceFrom(o)});
-      localStorage.removeItem(draftKey);
-      await showToday();
-      main.insertAdjacentHTML('afterbegin', `<div class="card"><b>${esc(t(r.confirmed ? 'Saved ✔ owner confirmed' : 'Saved (unconfirmed)'))}</b></div>`);
-    } catch (e) {
-      $('#err').textContent = t(e.message === 'Failed to fetch' ? 'No network. Your draft is kept on this phone; try again.' : e.message);
-      $('#save').disabled = false;
-    }
-  };
-  scrollTo(0, 0);
-}
-
-// Recorded as a hint only: GPS cannot separate shops that share a wall.
-function distanceFrom(o) {
-  return new Promise(done => {
-    if (o.lat == null || !navigator.geolocation) return done(null);
-    navigator.geolocation.getCurrentPosition(p => done(Math.round(Math.hypot(
-      (p.coords.latitude - o.lat) * 111000, (p.coords.longitude - o.lon) * 109000))), () => done(null), {timeout: 3000});
-  });
-}
-
-async function showManager() {
-  const m = await api('/api/manager');
-  main.className = 'wide';
-  main.innerHTML = `<button id="back">← Back to BDM view</button>
-  <h2>BDMs</h2><div class="card scroll"><table>
-    <tr><th>BDM</th><th>Old log: visits</th><th>% on priority outlets*</th><th>Overlapping check-ins</th><th>New visits</th><th>Owner confirmed</th></tr>
-    ${m.bdms.map(b => `<tr><td>${esc(b.name)}<div class="mute">${esc(b.territory)}</div></td><td>${b.logged}</td><td>${b.on_priority}%<div class="meter"><i style="width:${b.on_priority}%"></i></div></td><td>${b.overlaps}</td><td>${b.new}</td><td>${b.confirmed}</td></tr>`).join('')}
-    </table><p class="mute">*Top fifth of the territory's outlets by money at stake today. An overlap is a check-in before the previous visit ended. It is a reason to ask, not proof of false entry.</p></div>
-  <h2>Visits saved in this app</h2>${m.recent.map(v => `<div class="card"><b>${esc(v.outlet_name)}</b> · ${esc(v.bdm_name)}
-    <span class="tag s-${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed: ' + esc(v.noCodeReason)}</span>
-    <div>${esc(v.blocker || '—')} → ${esc(v.action || '—')}</div>
-    <div class="mute">${esc(v.saved.replace('T', ' '))} · next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''} · problems marked: ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed: ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></div>`).join('') || '<p class="mute">None yet.</p>'}`;
-  $('#back').onclick = showToday;
-}
-
-main.onclick = e => { const c = e.target.closest('[data-code]'); if (c) showOutlet(c.dataset.code); };
-
-(async () => {
-  setup = await api('/api/setup');
-  $('#who').innerHTML = setup.bdms.map(b => `<option value="${esc(b.code)}">${esc(b.name)} · ${esc(b.territory)}</option>`).join('');
-  bdm = localStorage.getItem('bdm') || setup.bdms[0].code;
-  $('#who').value = bdm;
-  $('#who').onchange = e => { bdm = e.target.value; localStorage.setItem('bdm', bdm); showToday(); };
-  $('#mgr').onclick = showManager;
-  $('#lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-  $('#lang').value = lang;
-  $('#mgr').textContent = t('Manager');
-  $('#lang').onchange = e => {
-    lang = e.target.value; localStorage.setItem('lang', lang);
-    $('#mgr').textContent = t('Manager');
-    showToday();
-  };
-  // ?outlet=OA0215 opens one outlet directly.
-  const params = new URLSearchParams(location.search);
-  if (LANGS[params.get('lang')]) { lang = params.get('lang'); $('#lang').value = lang; }
-  const wanted = params.get('outlet');
-  if (wanted) showOutlet(wanted); else showToday();
-})();
+const watcher = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold: .1});
+document.querySelectorAll('.reveal').forEach(el => watcher.observe(el));
 </script>
 </body>
 </html>

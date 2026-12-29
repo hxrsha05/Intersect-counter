@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopSaathi | Sign in</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav><b><a href="/"><img src="icon.svg" alt="" width="26" height="26" style="vertical-align:middle"> ShopSaathi</a></b></nav>
+<div class="beams" style="position:fixed"><i></i><i></i><i></i></div>
+<form class="panel signin" id="form">
+  <h1>Sign in</h1>
+  <label>Email<input id="email" type="email" autocomplete="username" required></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+  <div class="error" id="err" role="alert"></div>
+  <button class="btn">Continue</button>
+</form>
+<script>
+document.getElementById('form').onsubmit = async e => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  err.textContent = '';
+  try {
+    const r = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: document.getElementById('email').value, password: document.getElementById('password').value})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    sessionStorage.setItem('session', JSON.stringify(j));
+    location.href = j.home;
+  } catch (x) { err.textContent = x.message; }
+};
+</script>
+</body>
+</html>
