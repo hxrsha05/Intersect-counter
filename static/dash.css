@@ -36,7 +36,7 @@ main.dash{max-width:1100px;padding:16px}
 .split{display:flex;gap:16px;align-items:flex-end;margin-bottom:10px}
 .split .cols{flex:1;margin:0}
 .big{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em}
-.stop{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;margin:0 0 8px}
+.stop{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;margin:0 0 8px}
 .stop .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600}
 .stop .grow{flex:1;min-width:0}
 .stop .grow b,.stop .grow span{display:block}
@@ -65,11 +65,11 @@ td small{max-width:260px}
 .hbar u{display:block;height:10px;border-radius:4px;background:var(--brand)}
 
 /* Shop owner */
-.ticket{background:#fff;border:2px dashed #c3cbe0;border-radius:22px;text-align:center;padding:22px;margin-bottom:14px}
+.ticket{background:var(--card);border:2px dashed #c3cbe0;border-radius:22px;text-align:center;padding:22px;margin-bottom:14px}
 .ticket>span{font-size:14px;color:var(--mute)}
 .ticket p{margin:6px 0}
 .ticket .none{font-size:20px;font-weight:600}
-.ticket.live{border:2px solid var(--brand);background:#eef1ff}
+.ticket.live{border:2px solid var(--brand);background:var(--tint,#eef1ff)}
 .ticket .code{font-size:clamp(56px,16vw,96px);line-height:1.15}
 .timeline{list-style:none;margin:0;padding:0 0 0 20px;border-left:2px solid var(--line)}
 .timeline li{position:relative}
@@ -127,3 +127,14 @@ textarea{resize:vertical}
 @keyframes grow{from{transform:scaleY(0)}}
 @keyframes widen{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.dash *,.lines path{animation:none!important}}
+
+/* Theme switch, and the dark version of the dashboards */
+header button.theme{display:grid;place-items:center;width:34px;height:34px;padding:0}
+:root[data-theme=dark]{--ink:#e8eaf4;--mute:#98a0b8;--line:#ffffff1a;--bg:#0b0d17;--card:#14172a;--tint:#1c2142;--brand:#8b9bff;--ok:#3ecf7a;--bad:#ff7a7e;--warn:#e0a84a;color-scheme:dark}
+:root[data-theme=dark] a{color:var(--brand)}
+:root[data-theme=dark] header nav a,:root[data-theme=dark] .owner a{color:#fff}
+:root[data-theme=dark] .chips button[aria-pressed=true],:root[data-theme=dark] .step span{background:#4b5cf0;border-color:#4b5cf0;color:#fff}
+:root[data-theme=dark] .chips button[data-v=Fine][aria-pressed=true]{background:#168a4a;border-color:#168a4a}
+:root[data-theme=dark] .chips button[data-v=Problem][aria-pressed=true]{background:#c62828;border-color:#c62828}
+:root[data-theme=dark] .chips button[data-v="Not discussed"][aria-pressed=true]{background:#5d6b79;border-color:#5d6b79}
+:root[data-theme=dark] .leaflet-tile{filter:brightness(.72) saturate(.8)}

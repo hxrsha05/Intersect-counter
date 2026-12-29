@@ -23,7 +23,7 @@
   .mute{color:var(--mute);font-size:14px}
   .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;text-transform:uppercase;color:#fff;background:var(--c,#8a94a3)}
   .flag{color:var(--warn);font-size:14px}
-  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:#fff;color:var(--ink)}
+  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:var(--card);color:var(--ink)}
   button{cursor:pointer}
   button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
