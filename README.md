@@ -154,6 +154,7 @@ I did not send clarifying questions, so all of these are mine.
 
 - **Amounts owed.** There is no receivables data, and a made-up balance could send a BDM asking an owner for money they do not owe. The BDM records what was collected.
 - **Real SMS.** The code appears on the owner's page instead. A real build would send it to their phone.
+- **Google and Facebook sign-in.** The buttons are placeholders and say so when clicked.
 - **Real accounts.** Sign-in uses made-up emails and one shared password, so anyone who has read this can sign in as anyone. Sessions end when the server restarts.
 - **Offline mode.** A half-filled visit is kept on the phone, but the app needs the network to load and save.
 - **Checked translations.** The non-English text is machine-written and needs a native speaker. The manager view is English only.
