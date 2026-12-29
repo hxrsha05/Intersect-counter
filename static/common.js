@@ -19,11 +19,6 @@ async function api(path, body) {
   return j;
 }
 
-const bars = (values, months) => {
-  const max = Math.max(...values, 1);
-  return `<div class="bars">${values.map((u, i) => `<div>${u}<i style="height:${u / max * 75}px"></i>${esc(months[i].slice(5))}</div>`).join('')}</div>`;
-};
-
 function languagePicker(redraw) {
   $('#lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   const wanted = new URLSearchParams(location.search).get('lang');
