@@ -1,5 +1,6 @@
 // Flowing lines, adapted from "login-03" by Mohammad Shehadeh (Hirael, MIT licence: vendor/HIRAEL-LICENSE).
-for (const svg of document.querySelectorAll('svg.lines')) {
+function drawLines() {
+  for (const svg of document.querySelectorAll('svg.lines:empty')) {
   for (const side of [1, -1]) {
     for (let i = 0; i < 36; i++) {
       const x = n => n - i * 5 * side, y = n => n - i * 6;
@@ -15,3 +16,5 @@ for (const svg of document.querySelectorAll('svg.lines')) {
     }
   }
 }
+}
+drawLines();

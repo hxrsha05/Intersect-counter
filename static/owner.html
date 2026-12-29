@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="dash.css">
 </head>
-<body class="shop">
+<body>
 <header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><button id="out">Sign out</button></header>
 <main id="main" class="dash">Loading…</main>
 <script src="lang.js"></script>
 <script src="common.js"></script>
+<script src="lines.js"></script>
 <script>
 let shown = '';
 async function show(force) {
@@ -22,17 +23,19 @@ async function show(force) {
   shown = next;
   const diff = o.units.at(-1) - o.units.at(-2);
   const change = diff > 0 ? t('{0} more than June', diff) : diff < 0 ? t('{0} fewer than June', -diff) : t('Same as June');
-  const stat = (label, value, note = '') => `<div class="card kpi"><span>${esc(t(label))}</span><b>${value}</b><em>${esc(note)}</em></div>`;
-  $('#main').innerHTML = `<div class="welcome"><h1>${esc(o.name)}</h1><p>${esc(o.owner)} · ${esc(o.code)} · ${esc(o.town)}</p></div>
+  const stat = (label, value, note = '') => `<div><b>${value}</b><span>${esc(t(label))}${note ? '<br>' + esc(note) : ''}</span></div>`;
+  $('#main').innerHTML = `<section class="hero">${heroLines}
+      <div><h1>${esc(o.name)}</h1><p>${esc(o.owner)} · ${esc(o.code)} · ${esc(o.town)}</p></div>
+      <div class="stats">
+        ${stat('Bought in July', o.units.at(-1), change)}
+        ${stat('Bought in 6 months', o.units.reduce((a, b) => a + b, 0))}
+        ${stat('Billed in July', rupees(o.values.at(-1)))}
+      </div>
+    </section>
     <section class="ticket ${o.pending ? 'live' : ''}">
       <span>${esc(t('Your visit code'))}</span>
       ${o.pending ? `<div class="code">${esc(o.pending.code)}</div><p>${esc(t('Read this out only after the discussion is finished.'))}</p><small>${esc(o.pending.bdm_name)}</small>`
         : `<p class="none">${esc(t('No code waiting.'))}</p><small>${esc(t('Your salesperson'))}: ${esc(o.bdm_name)}</small>`}
-    </section>
-    <section class="grid three">
-      ${stat('Bought in July', o.units.at(-1), change)}
-      ${stat('Bought in 6 months', o.units.reduce((a, b) => a + b, 0))}
-      ${stat('Billed in July', rupees(o.values.at(-1)))}
     </section>
     <section class="grid two">
       <div><h2>${esc(t('What was promised to you'))}</h2>
@@ -42,6 +45,7 @@ async function show(force) {
           : `<div class="card mute">${esc(t('No visits yet.'))}</div>`}</div>
       <div><h2>${esc(t('Units billed per month'))}</h2><div class="card">${columns(o.units, o.months)}</div></div>
     </section>`;
+  drawLines();
 }
 if (session?.role !== 'owner') signOut();
 else { languagePicker(() => show(true)); show(); setInterval(show, 3000); }

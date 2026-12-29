@@ -1,4 +1,4 @@
-/* One layout per role: field (salesperson), room (manager), shop (owner). */
+/* One design for all three roles; only the contents differ. */
 h1{font-size:26px;letter-spacing:-.03em;margin:0;font-weight:600;line-height:1.2}
 h3{margin:8px 0 4px;font-size:19px;letter-spacing:-.02em}
 small{display:block;color:var(--mute);font-size:12px}
@@ -23,11 +23,10 @@ main.dash{max-width:1100px;padding:16px}
 .kpi em{font-style:normal;font-size:13px;color:var(--mute)}
 .kpi em.good{color:var(--ok)}.kpi em.bad{color:var(--bad)}
 
-/* Salesperson */
+/* Banner, shared by every dashboard */
 .hero{background:linear-gradient(130deg,#111536,#2547d0);color:#fff;border-radius:20px;padding:20px;margin-bottom:12px}
 .hero p{margin:4px 0 14px;opacity:.75;font-size:14px}
-.hero .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-@media (min-width:640px){.hero .stats{grid-template-columns:repeat(4,1fr)}}
+.hero .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .hero .stats div{background:#ffffff14;border-radius:12px;padding:10px 12px}
 .hero .stats b{display:block;font-size:22px;font-weight:600}
 .hero .stats span{font-size:12px;opacity:.75}
@@ -46,42 +45,27 @@ main.dash{max-width:1100px;padding:16px}
 .promise b,.promise span{display:block}
 
 /* Manager */
-body.room{--ink:#e8eaf4;--mute:#98a0b8;--line:#ffffff17;--bg:#0b0d17;--card:#14172a;--brand:#7d8bff;--ok:#3ecf7a;--bad:#ff7a7e;color-scheme:dark}
-.room aside{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
-.room .brand{display:flex;gap:8px;align-items:center;font-size:18px}
-.room nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
-.room nav a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:10px;font-size:14px}
-.room nav a:hover{background:#ffffff0f;color:#fff}
-.room aside button{width:auto;background:#ffffff0f;color:#fff;margin:0;font-size:14px}
-.room main{max-width:1200px;padding:20px}
-@media (min-width:920px){
-  .room aside{position:fixed;inset:0 auto 0 0;width:220px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;border-right:1px solid var(--line);border-bottom:0;padding:20px 14px}
-  .room nav{flex-direction:column;flex-wrap:nowrap;margin-top:18px}
-  .room main{margin:0 0 0 220px;max-width:1340px;padding:26px 30px}
-}
-.room .top{all:unset;display:block;margin-bottom:16px;scroll-margin-top:80px}
-.room .top p{margin:2px 0;color:var(--mute);font-size:14px}
-.room section{margin-bottom:14px;scroll-margin-top:14px}
-.room .grid .card{margin:0}
-.room h2{margin:0 0 10px;font-size:16px;font-weight:600}
-.room #visits h2{margin-top:8px}
-.room .map-card{display:flex;flex-direction:column}
-.room #map{flex:1;height:auto;min-height:340px}
-.room .row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:6px 0}
-.room .row b{font-size:13px;font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
-.room .legend{margin:0 0 8px}
-.room .num{text-align:right;font-variant-numeric:tabular-nums}
-.room td small{max-width:260px}
+header nav{display:flex;flex-wrap:wrap;gap:2px}
+header nav a{color:#fff;opacity:.7;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:10px}
+header nav a:hover{opacity:1;background:#ffffff14}
+main section,main section[id]{scroll-margin-top:80px}
+main.dash>section{margin-bottom:14px}
+.dash .grid>.card{margin:0}
+.dash h2{margin-top:4px}
+.map-card{display:flex;flex-direction:column}
+.map-card #map{flex:1;height:auto;min-height:340px}
+.row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:6px 0}
+.row b{font-size:13px;font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
+.row span,.hbar span{min-width:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.stop .num{text-align:center}
+td small{max-width:260px}
 .hbar{display:grid;grid-template-columns:130px 1fr 24px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
 .hbar i{background:var(--line);border-radius:4px;height:10px}
 .hbar u{display:block;height:10px;border-radius:4px;background:var(--brand)}
 
 /* Shop owner */
-body.shop{--bg:#f6f3ee;--line:#e9e3d8}
-.shop main.dash{max-width:900px}
-.welcome{margin:6px 0 14px}
-.welcome p{margin:2px 0;color:var(--mute)}
-.ticket{background:#fff;border:2px dashed #cfc6b4;border-radius:22px;text-align:center;padding:22px;margin-bottom:14px}
+.ticket{background:#fff;border:2px dashed #c3cbe0;border-radius:22px;text-align:center;padding:22px;margin-bottom:14px}
 .ticket>span{font-size:14px;color:var(--mute)}
 .ticket p{margin:6px 0}
 .ticket .none{font-size:20px;font-weight:600}
@@ -126,3 +110,20 @@ textarea{resize:vertical}
 #send{border:1px solid var(--brand);color:var(--brand);font-weight:600}
 #code{text-align:center;font-size:24px;letter-spacing:6px}
 #code::placeholder{font-size:16px;letter-spacing:0}
+
+/* Animation: moving lines in the banner, cards rising in turn, charts growing */
+.hero{position:relative;overflow:hidden}
+.hero>*{position:relative}
+.hero>svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.75;pointer-events:none;fill:none}
+.lines path{fill:none;stroke-dasharray:.55 .45;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-1}}
+.dash .card,.dash .stop,.dash .ticket,.hero .stats>div{animation:rise .5s ease backwards}
+.hero .stats>div:nth-child(2),.dash .stop:nth-of-type(2){animation-delay:.08s}
+.hero .stats>div:nth-child(3),.dash .stop:nth-of-type(3){animation-delay:.16s}
+.hero .stats>div:nth-child(4),.dash .stop:nth-of-type(4){animation-delay:.24s}
+.dash .stop:nth-of-type(n+5){animation-delay:.32s}
+.cols i,.spark i{transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) backwards}
+.mix,.hbar u,.meter i{transform-origin:left;animation:widen .8s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes widen{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.dash *,.lines path{animation:none!important}}

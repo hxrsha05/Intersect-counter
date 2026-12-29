@@ -9,15 +9,14 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="dash.css">
 </head>
-<body class="room">
-<aside>
-  <div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b></div>
+<body>
+<header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b>
   <nav><a href="#overview">Overview</a><a href="#territories">Territories</a><a href="#attention">Needs attention</a><a href="#team">Sales team</a><a href="#visits">Visits</a></nav>
-  <button id="out">Sign out</button>
-</aside>
-<main id="main">Loading…</main>
+  <span class="who">Manager</span><button id="out">Sign out</button></header>
+<main id="main" class="dash">Loading…</main>
 <script src="vendor/leaflet.js"></script>
 <script src="common.js"></script>
+<script src="lines.js"></script>
 <script>
 const main = $('#main');
 let shown = '', map;
@@ -28,15 +27,17 @@ async function show() {
   if (next === shown) return;  // redraw only when something changed
   shown = next;
   const s = m.summary, change = s.units.at(-1) - s.units.at(-2);
-  const kpi = (label, value, note, tone = '') => `<div class="card kpi"><span>${label}</span><b>${value}</b><em class="${tone}">${note}</em></div>`;
+  const stat = (value, label, note) => `<div><b>${value}</b><span>${label}<br>${note}</span></div>`;
   const blockers = Object.entries(m.blockers).sort((a, b) => b[1] - a[1]);
 
-  main.innerHTML = `<header class="top" id="overview"><h1>Field overview</h1><p>Billing and old visit log as of 1 August 2026. New visits appear within 10 seconds.</p></header>
-  <section class="grid four">
-    ${kpi('Outlets billed in July', s.billed, `of ${s.outlets} outlets`)}
-    ${kpi('Units in July', s.units.at(-1).toLocaleString('en-IN'), `${change >= 0 ? '+' : ''}${change} against June`, change >= 0 ? 'good' : 'bad')}
-    ${kpi('Money at stake a month', rupees(s.stake), `${s.quiet} quiet, ${s.dropping} dropping`, 'bad')}
-    ${kpi('Visits confirmed by owner', s.confirmed, `of ${s.saved} saved in this app`)}
+  main.innerHTML = `<section class="hero" id="overview">${heroLines}
+    <div><h1>Field overview</h1><p>Billing and old visit log as of 1 August 2026. New visits appear within 10 seconds.</p></div>
+    <div class="stats">
+      ${stat(s.billed, 'outlets billed in July', `of ${s.outlets} outlets`)}
+      ${stat(s.units.at(-1).toLocaleString('en-IN'), 'units in July', `${change >= 0 ? '+' : ''}${change} against June`)}
+      ${stat(rupees(s.stake), 'at stake a month', `${s.quiet} quiet, ${s.dropping} dropping`)}
+      ${stat(s.confirmed, 'visits confirmed by owner', `of ${s.saved} saved in this app`)}
+    </div>
   </section>
   <section class="grid wide-left">
     <div class="card"><h2>Units billed per month</h2>${columns(s.units, s.months)}</div>
@@ -65,6 +66,7 @@ async function show() {
     <div class="mute">Next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''}</div>
     <div class="mute">Problems marked ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></article>`).join('') || '<div class="card mute">None yet.</div>'}</div></section>`;
 
+  drawLines();
   if (map) map.remove();
   map = L.map('map', {scrollWheelZoom: false});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap', maxZoom: 19}).addTo(map);

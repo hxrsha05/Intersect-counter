@@ -50,3 +50,5 @@ const spark = units => {
 // Stacked bar of outlet segments; counts in the legend carry the identity too.
 const mixBar = counts => `<div class="mix">${SEGMENTS.filter(s => counts[s]).map(s =>
   `<i class="s-${s}" style="flex:${counts[s]}" title="${s} ${counts[s]}"></i>`).join('')}</div>`;
+// The banner's moving lines, the same ones as on the sign-in page.
+const heroLines = '<svg class="lines" viewBox="-230 170 700 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>';

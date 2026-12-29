@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="dash.css">
 </head>
-<body class="field">
+<body>
 <header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><span class="who" id="me"></span><button id="out">Sign out</button></header>
 <main id="main">Loading…</main>
 <script src="vendor/leaflet.js"></script>
 <script src="lang.js"></script>
 <script src="common.js"></script>
+<script src="lines.js"></script>
 <script>
 let setup, listData;
 
@@ -47,7 +48,7 @@ async function showToday() {
   listData = await api('/api/today');
   const d = listData, c = d.counts, next = d.today[0];
   const stat = (n, label) => `<div><b>${n}</b><span>${esc(t(label))}</span></div>`;
-  main.innerHTML = `<section class="hero">
+  main.innerHTML = `<section class="hero">${heroLines}
       <div><h1>${esc(t('Hello, {0}', setup.bdm.name.split(' ')[0]))}</h1><p>${esc(setup.bdm.territory)} · ${esc(t('As of'))} ${esc(setup.asOf)}</p></div>
       <div class="stats">${stat(rupees(d.stake), 'per month at stake')}${stat(c.quiet || 0, 'gone quiet')}${stat(c.dropping || 0, 'dropping')}${stat(d.done, 'visited this week')}</div>
     </section>
@@ -78,6 +79,7 @@ async function showToday() {
       </div>
     </div>`;
   drawMap(d.all);
+  drawLines();
   $('#find').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
     $('#results').innerHTML = q.length < 2 ? '' : d.all
@@ -109,7 +111,7 @@ async function showOutlet(code) {
   const step = (n, title, extra = '') => `<div class="step"><span>${n}</span><h2>${esc(title)}</h2>${extra}</div>`;
   main.className = 'dash';
   main.innerHTML = `<button id="back">${esc(t('← Back'))}</button>
-  <section class="hero shophead s-${esc(o.segment)}">
+  <section class="hero shophead s-${esc(o.segment)}">${heroLines}
     <div>${tag(o.segment)}<h1>${esc(o.name)}</h1><p>${esc(o.code)} · ${esc(o.type)} · ${esc(o.town)} · ${esc(t('Credit'))}: ${esc(o.credit)}</p></div>
     <div class="owner"><b>${esc(o.owner)}</b>${o.phone ? `<a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
   </section>
@@ -150,6 +152,7 @@ async function showOutlet(code) {
 
   const progress = () => $('#progress').textContent = `${d.checks.filter(Boolean).length}/${o.checklist.length}`;
   progress();
+  drawLines();
   $('#back').onclick = showToday;
   main.querySelectorAll('.chips').forEach(group => group.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;

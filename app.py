@@ -229,6 +229,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "static"), **kwargs)
 
+    def end_headers(self):
+        # Make the browser check for a newer page or script instead of reusing an old one.
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def reply(self, payload, status=200):
         body = json.dumps(payload).encode()
         self.send_response(status)
