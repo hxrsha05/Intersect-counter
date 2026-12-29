@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counter</title>
+<style>
+  :root{--ink:#16202a;--mute:#5d6b79;--line:#dde3e9;--bg:#f4f6f8;--card:#fff;--brand:#0b5cad;--bad:#b3261e;--ok:#1b7a43;--warn:#8a5a00}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:1}
+  header b{flex:1}
+  header select,header button{width:auto;margin:0;padding:6px;font-size:14px}
+  main{max-width:560px;margin:auto;padding:12px}
+  .wide{max-width:900px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+  .tap{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+  h2{font-size:17px;margin:14px 0 8px}
+  .mute{color:var(--mute);font-size:14px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;text-transform:uppercase;background:#eef2f6}
+  .quiet,.dropping{color:var(--bad);background:#fdecea}
+  .growing{color:var(--ok);background:#e5f4ec}
+  .never{color:var(--warn);background:#fff3d6}
+  .flag{color:var(--warn);font-size:14px}
+  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:#fff;color:var(--ink)}
+  button{cursor:pointer}
+  button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{width:auto;padding:6px 10px;font-size:14px;margin:0}
+  .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .bars{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:8px}
+  .bars div{flex:1;text-align:center;font-size:12px}
+  .bars i{display:block;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+  .scroll{overflow-x:auto}
+  .error{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<header><b>Counter</b><select id="who" aria-label="BDM"></select><button id="mgr">Manager</button></header>
+<main id="main">Loading…</main>
+<script>
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupees = v => '₹' + Math.round(v).toLocaleString('en-IN');
+let setup, bdm, listData;
+
+async function api(path, body) {
+  const r = await fetch(path, body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong');
+  return j;
+}
+
+const card = o => `<button class="card tap" data-code="${esc(o.code)}">
+  <span class="tag ${esc(o.segment)}">${esc(o.segment)}</span> <b>${esc(o.name)}</b>
+  <div>${esc(o.reason)}</div>
+  <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${o.days_since == null ? 'never visited' : 'last logged ' + o.days_since + ' days ago'}${o.stake ? ' · ' + rupees(o.stake) + '/month at stake' : ''}</div>
+  ${o.flags.map(f => `<div class="flag">⚠ ${esc(f)}</div>`).join('')}</button>`;
+
+async function showToday() {
+  main.className = '';
+  listData = await api('/api/today?bdm=' + encodeURIComponent(bdm));
+  const c = listData.counts;
+  main.innerHTML = `<div class="card"><b>${c.quiet||0}</b> gone quiet · <b>${c.dropping||0}</b> dropping · <b>${listData.done}</b> visited this week
+    <div class="mute">As of ${esc(setup.asOf)}. Ordered by money at stake and time since last visit.</div></div>
+    <input id="find" placeholder="Search all my outlets (name, code, town)">
+    <div id="results"></div>
+    <h2>Go to these first</h2>${listData.today.map(card).join('')}`;
+  $('#find').oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    $('#results').innerHTML = q.length < 2 ? '' : listData.all
+      .filter(o => (o.name + o.code + o.town).toLowerCase().includes(q)).slice(0, 10).map(card).join('') || '<p class="mute">No match</p>';
+  };
+  scrollTo(0, 0);
+}
+
+function lastTime(previous) {
+  if (!previous.length) return '';
+  const v = previous[0];
+  return `<div class="card" style="border-color:var(--brand)"><b>Last time (${esc(v.saved.slice(0,10))})</b>
+    <div>Holding them back: ${esc(v.blocker || '—')}</div>
+    <div>We promised: <b>${esc(v.action || '—')}</b></div>
+    <div class="mute">Next order discussed: ${esc(v.nextUnits || '—')} units · collected ${rupees(v.collected || 0)}</div>
+    <div class="mute">Start by telling the owner what happened to that promise.</div></div>`;
+}
+
+async function showOutlet(code) {
+  const o = await api('/api/outlet?code=' + encodeURIComponent(code));
+  const draftKey = 'draft-' + code;
+  const saved = JSON.parse(localStorage.getItem(draftKey) || '{}');
+  const d = {checks: o.checklist.map(() => ''), started: new Date().toISOString(), ...saved};
+  const keep = () => localStorage.setItem(draftKey, JSON.stringify(d));
+  const max = Math.max(...o.units, 1);
+  const diff = o.units.at(-1) - o.units.at(-2);
+  const chips = (name, options, current) => `<div class="chips" data-name="${name}">${options.map(x =>
+    `<button type="button" data-v="${esc(x)}" aria-pressed="${x === current}">${esc(x)}</button>`).join('')}</div>`;
+
+  main.innerHTML = `<button id="back">← Back</button>
+  <div class="card"><span class="tag ${esc(o.segment)}">${esc(o.segment)}</span> <b>${esc(o.name)}</b>
+    <div>${esc(o.owner)}${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
+    <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.town)} · Credit: ${esc(o.credit)}</div>
+    ${o.flags.map(f => `<div class="flag">⚠ ${esc(f)}</div>`).join('')}</div>
+  ${lastTime(o.previous)}
+  <div class="card"><b>July: ${o.units.at(-1)} units</b> <span class="mute">June: ${o.units.at(-2)} (${diff >= 0 ? '+' : ''}${diff})</span>
+    <div class="bars">${o.units.map((u, i) => `<div>${u}<i style="height:${u / max * 70}px"></i>${esc(o.months[i].slice(5))}</div>`).join('')}</div></div>
+  <h2>Talk through these ${o.checklist.length}</h2>
+  ${o.checklist.map((t, i) => `<div class="card">${i + 1}. ${esc(t)}${chips('check' + i, ['Fine', 'Problem', 'Not discussed'], d.checks[i])}</div>`).join('')}
+  <div class="card"><b>What is holding them back?</b>${chips('blocker', setup.blockers, d.blocker)}
+    <label>What will we do about it?<textarea id="action" maxlength="300">${esc(d.action)}</textarea></label>
+    <label>Amount collected (₹)<input id="collected" type="number" min="0" value="${esc(d.collected)}"></label>
+    <label>Next order (units)<input id="nextUnits" type="number" min="0" value="${esc(d.nextUnits)}"></label>
+    <label>Note<input id="note" maxlength="300" value="${esc(d.note)}"></label></div>
+  <div class="card"><b>Owner confirms</b>
+    <div class="mute">The owner reads you the code sent to their phone.</div>
+    <button type="button" id="send" ${o.phone ? '' : 'disabled'}>Send code to owner</button>
+    <div id="demo" class="flag"></div>
+    <input id="code" inputmode="numeric" maxlength="4" placeholder="4-digit code">
+    <label class="mute">No code? Say why (saved as unconfirmed)
+      <select id="noCodeReason"><option value="">—</option>${setup.noCodeReasons.map(r => `<option ${r === d.noCodeReason ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+    <div id="err" class="error"></div>
+    <button type="button" class="primary" id="save">Save visit</button></div>
+  <details class="card"><summary>Past log entries (${o.history.length})</summary>${o.history.map(h =>
+    `<div class="mute">${esc(h.date)} ${esc(h.time)} · ${esc(h.bdm)} · ${esc(h.minutes || '?')} min · ${esc(h.purpose)} · ${esc(h.remarks)}</div>`).join('')}</details>
+  <details class="card"><summary>Supplied row, before cleaning</summary><table>${Object.entries(o.raw).map(([k, v]) =>
+    `<tr><th>${esc(k)}</th><td>${esc(v) || '<i>blank</i>'}</td></tr>`).join('')}</table></details>`;
+
+  $('#back').onclick = showToday;
+  main.querySelectorAll('.chips').forEach(group => group.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const n = group.dataset.name;
+    if (n === 'blocker') d.blocker = b.dataset.v; else d.checks[+n.slice(5)] = b.dataset.v;
+    keep();
+  });
+  ['action', 'collected', 'nextUnits', 'note', 'noCodeReason'].forEach(id => $('#' + id).oninput = e => { d[id] = e.target.value; keep(); });
+  $('#send').onclick = async () => {
+    try {
+      const r = await api('/api/code', {outlet: code});
+      $('#demo').textContent = `DEMO ONLY: the owner's phone would show ${r.demoCode}`;
+    } catch (e) { $('#err').textContent = e.message; }
+  };
+  $('#save').onclick = async () => {
+    $('#err').textContent = '';
+    $('#save').disabled = true;
+    try {
+      const r = await api('/api/visits', {...d, outlet: code, bdm: o.bdm, code: $('#code').value, distance: await distanceFrom(o)});
+      localStorage.removeItem(draftKey);
+      await showToday();
+      main.insertAdjacentHTML('afterbegin', `<div class="card"><b>Saved ${r.confirmed ? '✔ owner confirmed' : '(unconfirmed)'}</b></div>`);
+    } catch (e) {
+      $('#err').textContent = e.message === 'Failed to fetch' ? 'No network. Your draft is kept on this phone; try again.' : e.message;
+      $('#save').disabled = false;
+    }
+  };
+  scrollTo(0, 0);
+}
+
+// Recorded as a hint only: GPS cannot separate shops that share a wall.
+function distanceFrom(o) {
+  return new Promise(done => {
+    if (o.lat == null || !navigator.geolocation) return done(null);
+    navigator.geolocation.getCurrentPosition(p => done(Math.round(Math.hypot(
+      (p.coords.latitude - o.lat) * 111000, (p.coords.longitude - o.lon) * 109000))), () => done(null), {timeout: 3000});
+  });
+}
+
+async function showManager() {
+  const m = await api('/api/manager');
+  main.className = 'wide';
+  main.innerHTML = `<button id="back">← Back to BDM view</button>
+  <h2>BDMs</h2><div class="card scroll"><table>
+    <tr><th>BDM</th><th>Old log: visits</th><th>% on priority outlets*</th><th>Overlapping check-ins</th><th>New visits</th><th>Owner confirmed</th></tr>
+    ${m.bdms.map(b => `<tr><td>${esc(b.name)}<div class="mute">${esc(b.territory)}</div></td><td>${b.logged}</td><td>${b.on_priority}%</td><td>${b.overlaps}</td><td>${b.new}</td><td>${b.confirmed}</td></tr>`).join('')}
+    </table><p class="mute">*Top fifth of the territory's outlets by money at stake today. An overlap is a check-in before the previous visit ended. It is a reason to ask, not proof of false entry.</p></div>
+  <h2>Visits saved in this app</h2>${m.recent.map(v => `<div class="card"><b>${esc(v.outlet_name)}</b> · ${esc(v.bdm_name)}
+    <span class="tag ${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed: ' + esc(v.noCodeReason)}</span>
+    <div>${esc(v.blocker || '—')} → ${esc(v.action || '—')}</div>
+    <div class="mute">${esc(v.saved.replace('T', ' '))} · next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''} · problems marked: ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed: ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></div>`).join('') || '<p class="mute">None yet.</p>'}`;
+  $('#back').onclick = showToday;
+}
+
+main.onclick = e => { const c = e.target.closest('[data-code]'); if (c) showOutlet(c.dataset.code); };
+
+(async () => {
+  setup = await api('/api/setup');
+  $('#who').innerHTML = setup.bdms.map(b => `<option value="${esc(b.code)}">${esc(b.name)} · ${esc(b.territory)}</option>`).join('');
+  bdm = localStorage.getItem('bdm') || setup.bdms[0].code;
+  $('#who').value = bdm;
+  $('#who').onchange = e => { bdm = e.target.value; localStorage.setItem('bdm', bdm); showToday(); };
+  $('#mgr').onclick = showManager;
+  // ?outlet=OA0215 opens one outlet directly.
+  const wanted = new URLSearchParams(location.search).get('outlet');
+  if (wanted) showOutlet(wanted); else showToday();
+})();
+</script>
+</body>
+</html>
