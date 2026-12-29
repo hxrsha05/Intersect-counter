@@ -106,6 +106,7 @@ async function showToday() {
     <h2>${esc(t('Go to these first'))}</h2>${listData.today.map(card).join('')}
     <h2>${esc(t('My territory'))}</h2>
     <div class="card"><div id="map"></div><div class="mute">${esc(t('Tap a dot to open the outlet'))}</div>
+      <div class="flag">${esc(t('{0} outlets are not on the map: location missing or wrong', listData.all.filter(o => o.lat == null).length))}</div>
       <div class="mix">${SEGMENTS.map(s => `<i class="s-${s}" style="width:${100 * (c[s] || 0) / total}%"></i>`).join('')}</div>
       <div class="legend">${SEGMENTS.map(s => `<span class="s-${s}">${esc(t(s))} ${c[s] || 0}</span>`).join('')}</div></div>
     <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(listData.trend, listData.months)}</div>`;

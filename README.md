@@ -54,6 +54,7 @@ In the supplied data, the top fifth of outlets (by average billing) bring 87% of
 | Three date formats, mixed phone and credit-day formats | Parses them when loading; source files are not changed |
 | `Status` disagrees with billing (52 "Dormant" outlets billed in July) | Ignores it and works out status from billing |
 | Likely duplicate outlets | Flags them, never merges |
+| Some Chennai coordinates are in the sea | Keeps them off the map and asks for a new capture |
 | 40 outlets have another within 30 m | Warns "check the shop board"; GPS is only a hint |
 | About 610 check-ins start before the previous visit ended | Shows the count per BDM as a question to ask, not proof |
 
@@ -142,7 +143,7 @@ I did not send clarifying questions, so all of these are mine.
 - A code shows the owner's phone was involved, not that a good conversation happened. An owner could read it over a call.
 - Phone numbers come from the outlet master. If a BDM could change them, the check would be worthless.
 - Ranking and labels look only at monthly billing, so one large order can make the next month look like a drop.
-- Map streets come from OpenStreetMap and need internet. Outlets without a recorded location are not on the map.
+- Map streets come from OpenStreetMap and need internet. Outlets without a usable location are not on the map. The sea check is a rough Chennai shoreline and does not catch other wrong points, such as lakes.
 - Visits are stored in a local `visits.db`. Delete it to reset the demo.
 
 ---

@@ -96,6 +96,19 @@ def metres(a_lat, a_lon, b_lat, b_lon):
     return math.hypot((a_lat - b_lat) * 111_000, (a_lon - b_lon) * 109_000)
 
 
+# Rough Chennai shoreline as (latitude, longitude), south to north.
+COAST = [(12.90, 80.252), (12.95, 80.262), (13.00, 80.274), (13.05, 80.284),
+         (13.10, 80.297), (13.15, 80.310), (13.20, 80.322)]
+
+
+def in_sea(lat, lon):
+    """True if a point is east of the shoreline. Covers the Chennai coast only."""
+    for (lat_a, lon_a), (lat_b, lon_b) in zip(COAST, COAST[1:]):
+        if lat_a <= lat <= lat_b:
+            return lon > lon_a + (lon_b - lon_a) * (lat - lat_a) / (lat_b - lat_a)
+    return False
+
+
 def overlapping_checkins(visits):
     """Count log entries that start before the same BDM's previous one ended."""
     days = defaultdict(list)
@@ -159,6 +172,10 @@ def load(data_dir=DATA_DIR):
             "score": priority(stake, days),
             "history": history[:8], "raw": r, "flags": [],
         }
+        o = outlets[code]
+        if o["lat"] is not None and in_sea(o["lat"], o["lon"]):
+            o["lat"] = o["lon"] = None  # the supplied row stays visible under "raw"
+            o["flags"].append("Recorded location is in the sea: capture it again")
     add_flags(outlets)
     return {"outlets": outlets, "bdms": bdms, "months": months,
             "overlaps": overlapping_checkins(visits), "visits": visits}

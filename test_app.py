@@ -24,6 +24,11 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(data.clean_credit("30 days"), "30 days")
         self.assertEqual(data.clean_credit("COD"), "Cash on delivery")
 
+    def test_sea_points(self):
+        self.assertTrue(data.in_sea(13.07667, 80.33))
+        self.assertFalse(data.in_sea(13.08, 80.27))   # central Chennai
+        self.assertFalse(data.in_sea(9.92, 78.12))    # Madurai
+
     def test_segments(self):
         self.assertEqual(data.classify([5, 5, 5, 5, 0, 0])[0], "quiet")
         self.assertEqual(data.classify([10, 10, 10, 10, 10, 3])[0], "dropping")
