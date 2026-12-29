@@ -8,11 +8,10 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<svg class="lines backdrop" viewBox="-230 90 700 430" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"></svg>
 <nav><b><img src="icon.svg" alt="" width="26" height="26">ShopSaathi</b><a class="link" href="#visit">How a visit works</a><a class="link" href="#roles">Who it is for</a><a class="link" href="#data">The problem</a><a class="btn" href="/login">Sign in</a></nav>
 <main class="wrap">
   <div class="hero">
-    <div class="beams"><i></i><i></i><i></i></div>
     <h1 aria-label="Walk in knowing what to talk about."><span class="line" aria-hidden="true"><span class="w" style="--i:0">Walk</span> <span class="w" style="--i:1">in</span> <span class="w" style="--i:2">knowing</span></span><span class="line" aria-hidden="true"><span class="w" style="--i:3">what</span> <span class="w" style="--i:4">to</span> <span class="w accent" style="--i:5">talk</span> <span class="w accent" style="--i:6">about.</span></span></h1>
     <p class="sub">ShopSaathi tells a salesperson which shop to visit, what changed since last month and what was promised. The shop owner confirms the visit.</p>
     <div class="actions"><a class="btn" href="/login">Sign in</a><a class="btn ghost" href="#visit">See how it works</a></div>
@@ -39,6 +38,7 @@
   <section style="text-align:center"><h2>Start with your next counter</h2><p class="sub">One sign-in for salespeople, managers and shop owners.</p><a class="btn" href="/login">Sign in</a></section>
 </main>
 <footer>ShopSaathi. A build task by Sri Harshavardhan Palaniswamy J, using fake data.</footer>
+<script src="lines.js"></script>
 <script>
 const watcher = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold: .1});
 document.querySelectorAll('.reveal').forEach(el => watcher.observe(el));
