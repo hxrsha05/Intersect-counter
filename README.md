@@ -70,3 +70,10 @@ I did not send clarifying questions, so all of these are mine.
 - Phone numbers come from the outlet master. If a BDM could change them, the check would be worthless.
 - Ranking and labels look only at monthly billing, so one large order can make the next month look like a drop.
 - Visits are stored in a local `visits.db`. Delete it to reset the demo.
+
+## What I would do next
+
+1. Sit with two or three BDMs, watch a few counter visits, and fix the checklists and wording.
+2. Connect real dues and send the code by SMS or WhatsApp.
+3. Make it work offline and add login.
+4. After a month, check whether visits to priority outlets rose and whether quiet ones billed again.
