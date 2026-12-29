@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopSaathi | Manager</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="dash.css">
+</head>
+<body class="room">
+<aside>
+  <div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b></div>
+  <nav><a href="#overview">Overview</a><a href="#territories">Territories</a><a href="#attention">Needs attention</a><a href="#team">Sales team</a><a href="#visits">Visits</a></nav>
+  <button id="out">Sign out</button>
+</aside>
+<main id="main">Loading…</main>
+<script src="vendor/leaflet.js"></script>
+<script src="common.js"></script>
+<script>
+const main = $('#main');
+let shown = '', map;
+
+async function show() {
+  const m = await api('/api/manager');
+  const next = JSON.stringify(m);
+  if (next === shown) return;  // redraw only when something changed
+  shown = next;
+  const s = m.summary, change = s.units.at(-1) - s.units.at(-2);
+  const kpi = (label, value, note, tone = '') => `<div class="card kpi"><span>${label}</span><b>${value}</b><em class="${tone}">${note}</em></div>`;
+  const blockers = Object.entries(m.blockers).sort((a, b) => b[1] - a[1]);
+
+  main.innerHTML = `<header class="top" id="overview"><h1>Field overview</h1><p>Billing and old visit log as of 1 August 2026. New visits appear within 10 seconds.</p></header>
+  <section class="grid four">
+    ${kpi('Outlets billed in July', s.billed, `of ${s.outlets} outlets`)}
+    ${kpi('Units in July', s.units.at(-1).toLocaleString('en-IN'), `${change >= 0 ? '+' : ''}${change} against June`, change >= 0 ? 'good' : 'bad')}
+    ${kpi('Money at stake a month', rupees(s.stake), `${s.quiet} quiet, ${s.dropping} dropping`, 'bad')}
+    ${kpi('Visits confirmed by owner', s.confirmed, `of ${s.saved} saved in this app`)}
+  </section>
+  <section class="grid wide-left">
+    <div class="card"><h2>Units billed per month</h2>${columns(s.units, s.months)}</div>
+    <div class="card"><h2>What is holding shops back</h2>${blockers.map(([name, n]) =>
+      `<div class="hbar"><span>${esc(name)}</span><i><u style="width:${100 * n / blockers[0][1]}%"></u></i><b>${n}</b></div>`).join('')
+      || '<p class="mute">Nothing yet. This fills in as salespeople save visits.</p>'}</div>
+  </section>
+  <section class="grid wide-left" id="territories">
+    <div class="card"><h2>Territory health</h2>
+      <div class="legend">${SEGMENTS.map(x => `<span class="s-${x}">${x}</span>`).join('')}</div>
+      ${m.bdms.map(b => `<div class="row"><span>${esc(b.territory)}<small>${esc(b.name)}</small></span>${mixBar(b.segments)}<b>${rupees(b.stake)}</b></div>`).join('')}
+      <p class="mute">Right column: money at stake a month. Hover a bar for counts.</p></div>
+    <div class="card map-card"><h2>Quiet and dropping shops</h2><div id="map"></div></div>
+  </section>
+  <section class="card scroll" id="attention"><h2>Needs attention: money at risk, no visit logged for 3 weeks</h2><table>
+    <tr><th>Outlet</th><th>Salesperson</th><th>What happened</th><th>Last 6 months</th><th>Last logged</th><th class="num">At stake a month</th></tr>
+    ${m.attention.map(o => `<tr><td><b>${esc(o.name)}</b><small>${esc(o.code)} · ${esc(o.town)}</small></td><td>${esc(o.bdm_name)}</td><td><span class="tag s-${o.segment}">${o.segment}</span><small>${esc(o.reason)}</small></td><td>${spark(o.units)}</td><td>${o.days_since == null ? 'never' : o.days_since + ' days ago'}</td><td class="num">${rupees(o.stake)}</td></tr>`).join('')}
+  </table></section>
+  <section class="card scroll" id="team"><h2>Sales team</h2><table>
+    <tr><th>Salesperson</th><th class="num">Old log: visits</th><th>On priority outlets*</th><th class="num">Overlapping check-ins</th><th class="num">New visits</th><th class="num">Owner confirmed</th></tr>
+    ${m.bdms.map(b => `<tr><td><b>${esc(b.name)}</b><small>${esc(b.territory)}</small></td><td class="num">${b.logged}</td><td><div class="meter"><i style="width:${b.on_priority}%"></i></div><small>${b.on_priority}%</small></td><td class="num">${b.overlaps}</td><td class="num">${b.new}</td><td class="num">${b.confirmed}</td></tr>`).join('')}
+    </table><p class="mute">*Top fifth of the territory's outlets by money at stake today. An overlap is a check-in before the previous visit ended. It is a reason to ask, not proof of false entry.</p></section>
+  <section id="visits"><h2>Visits saved in this app</h2><div class="grid three">${m.recent.map(v => `<article class="card"><span class="tag s-${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed'}</span><h3>${esc(v.outlet_name)}</h3>
+    <p>${esc(v.blocker || '—')}: ${esc(v.action || '—')}</p>
+    <div class="mute">${esc(v.bdm_name)} · ${esc(v.saved.replace('T', ' '))}${v.confirmed ? '' : ' · ' + esc(v.noCodeReason)}</div>
+    <div class="mute">Next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''}</div>
+    <div class="mute">Problems marked ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></article>`).join('') || '<div class="card mute">None yet.</div>'}</div></section>`;
+
+  if (map) map.remove();
+  map = L.map('map', {scrollWheelZoom: false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap', maxZoom: 19}).addTo(map);
+  m.points.forEach(o => L.circleMarker([o.lat, o.lon], {radius: 6, weight: 1, color: '#fff', fillColor: COLOURS[o.segment], fillOpacity: .9})
+    .addTo(map).bindTooltip(`${esc(o.name)} · ${o.segment} · ${rupees(o.stake)}`));
+  map.fitBounds(m.points.map(o => [o.lat, o.lon]), {padding: [20, 20]});
+}
+
+if (session?.role !== 'manager') signOut();
+else { $('#out').onclick = signOut; show(); setInterval(show, 10000); }
+</script>
+</body>
+</html>

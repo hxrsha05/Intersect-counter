@@ -72,7 +72,7 @@ def saved_visits(conn, where="", args=()):
 
 def brief(o):
     keys = ("code", "name", "type", "town", "segment", "reason", "stake",
-            "days_since", "flags", "lat", "lon")
+            "days_since", "flags", "lat", "lon", "units")
     return {k: o[k] for k in keys}
 
 
@@ -86,7 +86,15 @@ def today(bdm, conn):
     counts = {}
     for o in mine:
         counts[o["segment"]] = counts.get(o["segment"], 0) + 1
-    return {"today": [brief(o) for o in queue[:8]], "all": [brief(o) for o in mine],
+    promises, seen = [], set()
+    for v in saved_visits(conn, "WHERE bdm=?", (bdm,)):
+        if v.get("action") and v["outlet"] not in seen:  # latest promise per outlet
+            seen.add(v["outlet"])
+            promises.append({"outlet": v["outlet"], "name": DATA["outlets"][v["outlet"]]["name"],
+                             "action": v["action"], "saved": v["saved"],
+                             "confirmed": v["confirmed"]})
+    return {"promises": promises[:6], "stake": sum(o["stake"] for o in mine),
+            "today": [brief(o) for o in queue[:8]], "all": [brief(o) for o in mine],
             "done": len(done), "counts": counts, "months": DATA["months"],
             "trend": [sum(column) for column in zip(*(o["units"] for o in mine))]}
 
@@ -106,15 +114,42 @@ def manager(conn):
         # Priority: money at stake is in the territory's top fifth.
         top = {o["code"] for o in sorted(mine, key=lambda o: -o["stake"])[:len(mine) // 5]}
         new = [v for v in visits if v["bdm"] == code]
+        segments = {}
+        for o in mine:
+            segments[o["segment"]] = segments.get(o["segment"], 0) + 1
         rows.append({
-            **b, "logged": len(log),
+            **b, "segments": segments, "stake": sum(o["stake"] for o in mine),
+            "logged": len(log),
             "on_priority": round(100 * sum(v["Outlet Code"] in top for v in log) / max(len(log), 1)),
             "overlaps": DATA["overlaps"][code],
             "new": len(new), "confirmed": sum(v["confirmed"] for v in new)})
     for v in visits:
         v["outlet_name"] = DATA["outlets"][v["outlet"]]["name"]
         v["bdm_name"] = DATA["bdms"][v["bdm"]]["name"]
-    return {"bdms": rows, "recent": visits[:30]}
+    every = list(DATA["outlets"].values())
+    watch = [o for o in every if o["segment"] in ("quiet", "dropping")]
+    # Money at risk that nobody has logged a visit to for three weeks.
+    saved = {v["outlet"] for v in visits}
+    stale = sorted((o for o in watch if o["code"] not in saved
+                    and (o["days_since"] is None or o["days_since"] >= 21)),
+                   key=lambda o: -o["stake"])
+    blockers = {}
+    for v in visits:
+        if v.get("blocker"):
+            blockers[v["blocker"]] = blockers.get(v["blocker"], 0) + 1
+    summary = {
+        "outlets": len(every), "billed": sum(o["units"][-1] > 0 for o in every),
+        "months": DATA["months"],
+        "units": [sum(column) for column in zip(*(o["units"] for o in every))],
+        "stake": sum(o["stake"] for o in watch),
+        "quiet": sum(o["segment"] == "quiet" for o in watch),
+        "dropping": sum(o["segment"] == "dropping" for o in watch),
+        "confirmed": sum(v["confirmed"] for v in visits), "saved": len(visits)}
+    attention = [{**brief(o), "bdm_name": DATA["bdms"][o["bdm"]]["name"]} for o in stale[:8]]
+    points = [{k: o[k] for k in ("name", "segment", "lat", "lon", "stake")}
+              for o in watch if o["lat"] is not None]
+    return {"bdms": rows, "recent": visits[:12], "summary": summary,
+            "attention": attention, "blockers": blockers, "points": points}
 
 
 def live_code(outlet, conn):
@@ -156,7 +191,8 @@ def owner_view(outlet, conn):
               for v in saved_visits(conn, "WHERE outlet=?", (outlet,))[:10]]
     pending = row and {"code": row["code"], "bdm_name": DATA["bdms"][row["bdm"]]["name"]}
     return {"name": o["name"], "owner": o["owner"], "code": o["code"], "town": o["town"],
-            "units": o["units"], "months": o["months"], "pending": pending, "visits": visits}
+            "units": o["units"], "values": o["values"], "months": o["months"],
+            "bdm_name": DATA["bdms"][o["bdm"]]["name"], "pending": pending, "visits": visits}
 
 
 def save_visit(p, conn):
@@ -185,7 +221,7 @@ def save_visit(p, conn):
     return {"confirmed": bool(code)}
 
 
-PAGES = {"/login": "/login.html", "/bdm": "/app.html", "/manager": "/app.html",
+PAGES = {"/login": "/login.html", "/bdm": "/app.html", "/manager": "/manager.html",
          "/owner": "/owner.html"}
 
 

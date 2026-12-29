@@ -38,3 +38,20 @@ function languagePicker(redraw) {
   };
   $('#out').onclick = signOut;
 }
+
+const COLOURS = {quiet: '#c62828', steady: '#2f62e6', dropping: '#c98500', growing: '#168a4a', never: '#8a94a3'};
+const SEGMENTS = Object.keys(COLOURS);
+const monthName = m => new Date(m + '-01').toLocaleString('en', {month: 'short'});
+
+// Column chart; the newest month is solid, earlier ones are quieter.
+const columns = (values, months) => {
+  const max = Math.max(...values, 1);
+  return `<div class="cols">${values.map((u, i) => `<div title="${monthName(months[i])}: ${u}"><b>${u}</b><i style="height:${Math.round(u / max * 100)}px"></i><span>${monthName(months[i])}</span></div>`).join('')}</div>`;
+};
+const spark = units => {
+  const max = Math.max(...units, 1);
+  return `<span class="spark" title="${units.join(', ')}">${units.map(u => `<i style="height:${Math.max(2, Math.round(u / max * 26))}px"></i>`).join('')}</span>`;
+};
+// Stacked bar of outlet segments; counts in the legend carry the identity too.
+const mixBar = counts => `<div class="mix">${SEGMENTS.filter(s => counts[s]).map(s =>
+  `<i class="s-${s}" style="flex:${counts[s]}" title="${s} ${counts[s]}"></i>`).join('')}</div>`;

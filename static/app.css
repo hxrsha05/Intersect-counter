@@ -10,7 +10,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #14202e0d}
   .tap{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit;border-left:5px solid var(--c,var(--line));transition:transform .12s}
   .tap:hover{transform:translateY(-2px);box-shadow:0 6px 16px #14202e1a}
-  .s-quiet{--c:#c62828}.s-dropping{--c:#ef7d00}.s-growing{--c:#168a4a}.s-steady{--c:#2f62e6}.s-never{--c:#8a94a3}
+  .s-quiet{--c:#c62828}.s-dropping{--c:#c98500}.s-growing{--c:#168a4a}.s-steady{--c:#2f62e6}.s-never{--c:#8a94a3}
   .tiles{display:flex;gap:8px;margin-bottom:8px}
   .tiles div{flex:1;background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;border-top:4px solid var(--c);box-shadow:0 2px 8px #14202e0d;font-size:12px;color:var(--mute)}
   .tiles b{display:block;font-size:28px;line-height:1.2;color:var(--c)}

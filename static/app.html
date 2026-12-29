@@ -7,8 +7,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="dash.css">
 </head>
-<body>
+<body class="field">
 <header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><span class="who" id="me"></span><button id="out">Sign out</button></header>
 <main id="main">Loading…</main>
 <script src="vendor/leaflet.js"></script>
@@ -16,10 +17,7 @@
 <script src="common.js"></script>
 <script>
 let setup, listData;
-const isManager = location.pathname === '/manager';
 
-const SEGMENTS = ['quiet', 'dropping', 'growing', 'steady', 'never'];
-const COLOURS = {quiet: '#c62828', dropping: '#ef7d00', growing: '#168a4a', steady: '#2f62e6', never: '#8a94a3'};
 const tag = s => `<span class="tag s-${esc(s)}">${esc(t(s))}</span>`;
 const flags = list => list.map(f => `<div class="flag">${esc(tSentence(f))}</div>`).join('');
 const card = o => `<button class="card tap s-${esc(o.segment)}" data-code="${esc(o.code)}">
@@ -39,27 +37,50 @@ function drawMap(outlets) {
   map.fitBounds(located.map(o => [o.lat, o.lon]), {padding: [20, 20]});
 }
 
+const stop = (o, i) => `<button class="stop tap s-${esc(o.segment)}" data-code="${esc(o.code)}">
+  <span class="num">${i}</span>
+  <span class="grow"><b>${esc(o.name)}</b><span class="mute">${esc(tSentence(o.reason))}</span></span>
+  ${spark(o.units)}</button>`;
+
 async function showToday() {
-  main.className = '';
+  main.className = 'dash';
   listData = await api('/api/today');
-  const c = listData.counts;
-  const total = listData.all.length || 1;
-  const tile = (n, label, colour) => `<div style="--c:${colour}"><b>${n}</b>${esc(t(label))}</div>`;
-  main.innerHTML = `<div class="tiles">${tile(c.quiet || 0, 'gone quiet', COLOURS.quiet)}${tile(c.dropping || 0, 'dropping', COLOURS.dropping)}${tile(listData.done, 'visited this week', COLOURS.growing)}</div>
-    <p class="mute">${esc(t('As of'))} ${esc(setup.asOf)}</p>
+  const d = listData, c = d.counts, next = d.today[0];
+  const stat = (n, label) => `<div><b>${n}</b><span>${esc(t(label))}</span></div>`;
+  main.innerHTML = `<section class="hero">
+      <div><h1>${esc(t('Hello, {0}', setup.bdm.name.split(' ')[0]))}</h1><p>${esc(setup.bdm.territory)} · ${esc(t('As of'))} ${esc(setup.asOf)}</p></div>
+      <div class="stats">${stat(rupees(d.stake), 'per month at stake')}${stat(c.quiet || 0, 'gone quiet')}${stat(c.dropping || 0, 'dropping')}${stat(d.done, 'visited this week')}</div>
+    </section>
     <input id="find" placeholder="${esc(t('Search all my outlets (name, code, town)'))}">
     <div id="results"></div>
-    <h2>${esc(t('Go to these first'))}</h2>${listData.today.map(card).join('')}
-    <h2>${esc(t('My territory'))}</h2>
-    <div class="card"><div id="map"></div><div class="mute">${esc(t('Tap a dot to open the outlet'))}</div>
-      <div class="flag">${esc(t('{0} outlets are not on the map: location missing or wrong', listData.all.filter(o => o.lat == null).length))}</div>
-      <div class="mix">${SEGMENTS.map(s => `<i class="s-${s}" style="width:${100 * (c[s] || 0) / total}%"></i>`).join('')}</div>
-      <div class="legend">${SEGMENTS.map(s => `<span class="s-${s}">${esc(t(s))} ${c[s] || 0}</span>`).join('')}</div></div>
-    <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(listData.trend, listData.months)}</div>`;
-  drawMap(listData.all);
+    <div class="grid two">
+      <div>
+        ${next ? `<h2>${esc(t('Next stop'))}</h2>
+        <article class="card next s-${esc(next.segment)}">
+          ${tag(next.segment)}<h3>${esc(next.name)}</h3>
+          <p>${esc(tSentence(next.reason))}</p>
+          <div class="split"><div><b class="big">${rupees(next.stake)}</b><span class="mute">${esc(t('per month at stake'))}</span></div>${columns(next.units, d.months)}</div>
+          <div class="mute">${esc(next.code)} · ${esc(next.type)} · ${esc(next.days_since == null ? t('never visited') : t('last logged {0} days ago', next.days_since))}</div>
+          ${flags(next.flags)}
+          <button class="primary" data-code="${esc(next.code)}">${esc(t('Open visit'))}</button></article>` : ''}
+        <h2>${esc(t('After that'))}</h2>${d.today.slice(1).map((o, i) => stop(o, i + 2)).join('')}
+      </div>
+      <div>
+        <h2>${esc(t('Promises to keep'))}</h2>
+        <div class="card">${d.promises.map(p => `<button class="promise" data-code="${esc(p.outlet)}"><b>${esc(p.action)}</b><span class="mute">${esc(p.name)} · ${esc(p.saved.slice(0, 10))}</span></button>`).join('')
+          || `<p class="mute">${esc(t('Nothing promised yet. Saved visits appear here.'))}</p>`}</div>
+        <h2>${esc(t('My territory'))}</h2>
+        <div class="card"><div id="map"></div><div class="mute">${esc(t('Tap a dot to open the outlet'))}</div>
+          <div class="flag">${esc(t('{0} outlets are not on the map: location missing or wrong', d.all.filter(o => o.lat == null).length))}</div>
+          ${mixBar(c)}
+          <div class="legend">${SEGMENTS.map(s => `<span class="s-${s}">${esc(t(s))} ${c[s] || 0}</span>`).join('')}</div></div>
+        <div class="card"><b>${esc(t('Units billed per month'))}</b>${columns(d.trend, d.months)}</div>
+      </div>
+    </div>`;
+  drawMap(d.all);
   $('#find').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
-    $('#results').innerHTML = q.length < 2 ? '' : listData.all
+    $('#results').innerHTML = q.length < 2 ? '' : d.all
       .filter(o => (o.name + o.code + o.town).toLowerCase().includes(q)).slice(0, 10).map(card).join('') || `<p class="mute">${esc(t('No match'))}</p>`;
   };
   scrollTo(0, 0);
@@ -77,6 +98,7 @@ function lastTime(previous) {
 
 async function showOutlet(code) {
   const o = await api('/api/outlet?code=' + encodeURIComponent(code));
+  main.className = '';
   const draftKey = 'draft-' + code;
   const saved = JSON.parse(localStorage.getItem(draftKey) || '{}');
   const d = {checks: o.checklist.map(() => ''), started: new Date().toISOString(), ...saved};
@@ -155,33 +177,12 @@ function distanceFrom(o) {
   });
 }
 
-async function showManager() {
-  const m = await api('/api/manager');
-  main.className = 'wide';
-  main.innerHTML = `<h2>BDMs</h2><div class="card scroll"><table>
-    <tr><th>BDM</th><th>Old log: visits</th><th>% on priority outlets*</th><th>Overlapping check-ins</th><th>New visits</th><th>Owner confirmed</th></tr>
-    ${m.bdms.map(b => `<tr><td>${esc(b.name)}<div class="mute">${esc(b.territory)}</div></td><td>${b.logged}</td><td>${b.on_priority}%<div class="meter"><i style="width:${b.on_priority}%"></i></div></td><td>${b.overlaps}</td><td>${b.new}</td><td>${b.confirmed}</td></tr>`).join('')}
-    </table><p class="mute">*Top fifth of the territory's outlets by money at stake today. An overlap is a check-in before the previous visit ended. It is a reason to ask, not proof of false entry.</p></div>
-  <h2>Visits saved in this app</h2>${m.recent.map(v => `<div class="card"><b>${esc(v.outlet_name)}</b> · ${esc(v.bdm_name)}
-    <span class="tag s-${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed: ' + esc(v.noCodeReason)}</span>
-    <div>${esc(v.blocker || '—')} → ${esc(v.action || '—')}</div>
-    <div class="mute">${esc(v.saved.replace('T', ' '))} · next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''} · problems marked: ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed: ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></div>`).join('') || '<p class="mute">None yet.</p>'}`;
-}
-
 main.onclick = e => { const c = e.target.closest('[data-code]'); if (c) showOutlet(c.dataset.code); };
 
 (async () => {
-  const wantedRole = isManager ? 'manager' : 'bdm';
-  if (session?.role !== wantedRole) return signOut();
+  if (session?.role !== 'bdm') return signOut();
   setup = await api('/api/setup');
-  $('#me').textContent = setup.bdm ? `${setup.bdm.name} · ${setup.bdm.territory}` : 'Manager';
-  if (isManager) {
-    $('#lang').remove();
-    $('#out').onclick = signOut;
-    showManager();
-    setInterval(showManager, 10000);
-    return;
-  }
+  $('#me').textContent = `${setup.bdm.name} · ${setup.bdm.territory}`;
   languagePicker(showToday);
   // ?outlet=OA0215 opens one outlet directly.
   const wanted = new URLSearchParams(location.search).get('outlet');

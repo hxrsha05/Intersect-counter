@@ -6,10 +6,11 @@
 <title>ShopSaathi | Your shop</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="dash.css">
 </head>
-<body>
+<body class="shop">
 <header><img src="icon.svg" alt="" width="30" height="30"><b>ShopSaathi</b><select id="lang" aria-label="Language"></select><button id="out">Sign out</button></header>
-<main id="main">Loading…</main>
+<main id="main" class="dash">Loading…</main>
 <script src="lang.js"></script>
 <script src="common.js"></script>
 <script>
@@ -19,17 +20,28 @@ async function show(force) {
   const next = JSON.stringify(o) + lang;
   if (next === shown && !force) return;
   shown = next;
-  $('#main').innerHTML = `<div class="card"><b>${esc(o.name)}</b><div class="mute">${esc(o.owner)} · ${esc(o.code)} · ${esc(o.town)}</div></div>
-    <div class="card"><b>${esc(t('Your visit code'))}</b>${o.pending
-      ? `<div class="code">${esc(o.pending.code)}</div><div class="mute">${esc(o.pending.bdm_name)}</div>
-         <div class="flag">${esc(t('Read this out only after the discussion is finished.'))}</div>`
-      : `<div class="mute">${esc(t('No code waiting.'))}</div>`}</div>
-    <h2>${esc(t('What was promised to you'))}</h2>
-    ${o.visits.map(v => `<div class="card"><b>${esc(v.action || '—')}</b>
-      <div class="mute">${esc(v.saved.slice(0, 10))} · ${esc(v.bdm_name)}</div>
-      <div class="mute">${esc(t('Next order (units)'))}: ${esc(v.nextUnits || '—')} · ${esc(t('Amount collected (₹)'))}: ${rupees(v.collected || 0)}</div></div>`).join('')
-      || `<div class="card mute">${esc(t('No visits yet.'))}</div>`}
-    <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(o.units, o.months)}</div>`;
+  const diff = o.units.at(-1) - o.units.at(-2);
+  const change = diff > 0 ? t('{0} more than June', diff) : diff < 0 ? t('{0} fewer than June', -diff) : t('Same as June');
+  const stat = (label, value, note = '') => `<div class="card kpi"><span>${esc(t(label))}</span><b>${value}</b><em>${esc(note)}</em></div>`;
+  $('#main').innerHTML = `<div class="welcome"><h1>${esc(o.name)}</h1><p>${esc(o.owner)} · ${esc(o.code)} · ${esc(o.town)}</p></div>
+    <section class="ticket ${o.pending ? 'live' : ''}">
+      <span>${esc(t('Your visit code'))}</span>
+      ${o.pending ? `<div class="code">${esc(o.pending.code)}</div><p>${esc(t('Read this out only after the discussion is finished.'))}</p><small>${esc(o.pending.bdm_name)}</small>`
+        : `<p class="none">${esc(t('No code waiting.'))}</p><small>${esc(t('Your salesperson'))}: ${esc(o.bdm_name)}</small>`}
+    </section>
+    <section class="grid three">
+      ${stat('Bought in July', o.units.at(-1), change)}
+      ${stat('Bought in 6 months', o.units.reduce((a, b) => a + b, 0))}
+      ${stat('Billed in July', rupees(o.values.at(-1)))}
+    </section>
+    <section class="grid two">
+      <div><h2>${esc(t('What was promised to you'))}</h2>
+        ${o.visits.length ? `<ol class="timeline">${o.visits.map(v => `<li class="${v.confirmed ? 'ok' : ''}"><div class="card"><b>${esc(v.action || '—')}</b>
+          <div class="mute">${esc(v.saved.slice(0, 10))} · ${esc(v.bdm_name)} · ${esc(t(v.confirmed ? 'Confirmed by you' : 'Not confirmed by you'))}</div>
+          <div class="mute">${esc(t('Next order (units)'))}: ${esc(v.nextUnits || '—')} · ${esc(t('Amount collected (₹)'))}: ${rupees(v.collected || 0)}</div></div></li>`).join('')}</ol>`
+          : `<div class="card mute">${esc(t('No visits yet.'))}</div>`}</div>
+      <div><h2>${esc(t('Units billed per month'))}</h2><div class="card">${columns(o.units, o.months)}</div></div>
+    </section>`;
 }
 if (session?.role !== 'owner') signOut();
 else { languagePicker(() => show(true)); show(); setInterval(show, 3000); }
