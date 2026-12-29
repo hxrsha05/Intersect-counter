@@ -1,4 +1,4 @@
-# BeatMate: a visit companion for BDMs
+# ShopSaathi: a visit companion for BDMs
 
 A phone-sized web app that tells a BDM where to go, what to talk about, and what was promised last time.
 

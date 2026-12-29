@@ -1,4 +1,4 @@
-"""BeatMate: a visit companion for BDMs.  Run:  python app.py"""
+"""ShopSaathi: a visit companion for BDMs.  Run:  python app.py"""
 import datetime as dt
 import json
 import os
@@ -220,5 +220,5 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     host = os.environ.get("HOST", "127.0.0.1")  # hosting: set HOST=0.0.0.0
     port = int(os.environ.get("PORT", 8000))
-    print(f"BeatMate is running: open http://localhost:{port}  (Ctrl+C to stop)")
+    print(f"ShopSaathi is running: open http://localhost:{port}  (Ctrl+C to stop)")
     ThreadingHTTPServer((host, port), Handler).serve_forever()
