@@ -5,11 +5,12 @@ The source files are never modified.
 import csv
 import datetime as dt
 import math
+import os
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DATA_DIR = Path(__file__).parent / "Datas"
+DATA_DIR = Path(os.environ.get("DATA_DIR") or Path(__file__).parent / "Datas")
 AS_OF = dt.date(2026, 8, 1)  # billing ends Jul 2026, so "today" is the day after
 
 TOWN_ALIASES = {

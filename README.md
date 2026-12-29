@@ -1,4 +1,4 @@
-# Counter: a visit companion for BDMs
+# BeatMate: a visit companion for BDMs
 
 A phone-sized web app that tells a BDM where to go, what to talk about, and what was promised last time.
 
@@ -16,9 +16,13 @@ Open http://localhost:8000. Tests: `python -m unittest`.
 
 To try it from a phone on the same Wi-Fi, set `HOST=0.0.0.0` first (PowerShell: `$env:HOST='0.0.0.0'`) and open `http://<computer-ip>:8000`. There is no login, so only do this on a network you trust.
 
+## Hosting it (Render, free tier)
+
+Create a Web Service from this repo with build command `pip install -r requirements.txt` (there are no packages), start command `python app.py`, and environment variable `HOST=0.0.0.0`. The data is not in the repo, so add the four CSVs under **Secret Files** and set `DATA_DIR=/etc/secrets`. The free tier sleeps when idle, so the first load can take about a minute, and saved visits are lost on restart.
+
 ## The flow
 
-1. Pick a BDM. "Go to these first" lists their outlets by money at stake and time since the last logged visit, with the reason in plain words.
+1. Pick a BDM and a language (English, Tamil, Hindi, Telugu, Kannada, Malayalam). "Go to these first" lists their outlets by money at stake and time since the last logged visit, with the reason in plain words. Below it are a territory map coloured by status and a monthly billing chart.
 2. Open an outlet: last month against the month before, six months of billing, and last visit's promise.
 3. Work through at most five checklist items for that outlet type. Record what is holding them back, what we will do, the collection and the next order.
 4. The owner reads back a code sent to their phone. Without it, the visit saves as **unconfirmed** with a reason.
@@ -56,10 +60,12 @@ I did not send clarifying questions, so all of these are mine.
 - **Real SMS.** The code is shown on screen, labelled "demo only". So in this demo, "confirmed" proves nothing.
 - **Login.** Anyone who can reach the server can act as any BDM or see the manager view.
 - **Offline mode.** A half-filled visit is kept on the phone, but the app needs the network to load and save.
-- Beat planning, routing, order entry, editing outlet data, Tamil.
+- Beat planning, routing, order entry, editing outlet data.
+- Checked translations. The non-English text is machine-written and needs a native speaker. The manager view is English only.
 
 ## Limits
 
+- Map streets come from OpenStreetMap and need internet. Outlets without a recorded location are not on the map.
 - A code shows the owner's phone was involved, not that a good conversation happened. An owner could read it over a call.
 - Phone numbers come from the outlet master. If a BDM could change them, the check would be worthless.
 - Ranking and labels look only at monthly billing, so one large order can make the next month look like a drop.

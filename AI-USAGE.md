@@ -10,6 +10,7 @@ Claude Code (model: Claude Sonnet 5.6).
 - Profile the four CSVs and report data problems.
 - Propose the scope: one BDM visit flow.
 - Write the app, tests, README and video outline.
+- Translate the BDM screens into five Indian languages (not yet checked by a native speaker).
 - Run the tests and take screenshots to check the screens.
 
 ## Where the AI was wrong

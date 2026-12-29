@@ -1,4 +1,4 @@
-"""Counter: a visit companion for BDMs.  Run:  python app.py"""
+"""BeatMate: a visit companion for BDMs.  Run:  python app.py"""
 import datetime as dt
 import json
 import os
@@ -68,7 +68,7 @@ def saved_visits(conn, where="", args=()):
 
 def brief(o):
     keys = ("code", "name", "type", "town", "segment", "reason", "stake",
-            "days_since", "flags")
+            "days_since", "flags", "lat", "lon")
     return {k: o[k] for k in keys}
 
 
@@ -83,7 +83,8 @@ def today(bdm, conn):
     for o in mine:
         counts[o["segment"]] = counts.get(o["segment"], 0) + 1
     return {"today": [brief(o) for o in queue[:8]], "all": [brief(o) for o in mine],
-            "done": len(done), "counts": counts}
+            "done": len(done), "counts": counts, "months": DATA["months"],
+            "trend": [sum(column) for column in zip(*(o["units"] for o in mine))]}
 
 
 def outlet_detail(code, conn):
@@ -217,7 +218,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "127.0.0.1")  # hosting: set HOST=0.0.0.0
     port = int(os.environ.get("PORT", 8000))
-    print(f"Counter is running: open http://localhost:{port}  (Ctrl+C to stop)")
+    print(f"BeatMate is running: open http://localhost:{port}  (Ctrl+C to stop)")
     ThreadingHTTPServer((host, port), Handler).serve_forever()

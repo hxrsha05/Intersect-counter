@@ -3,34 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Counter</title>
+<title>BeatMate</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
-  :root{--ink:#16202a;--mute:#5d6b79;--line:#dde3e9;--bg:#f4f6f8;--card:#fff;--brand:#0b5cad;--bad:#b3261e;--ok:#1b7a43;--warn:#8a5a00}
+  :root{--ink:#14202e;--mute:#5d6b79;--line:#e3e8ef;--bg:#eef2f8;--card:#fff;--brand:#2547d0;--bad:#c62828;--ok:#168a4a;--warn:#a86500}
   *{box-sizing:border-box}
-  body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--brand);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:1}
-  header b{flex:1}
+  body{margin:0;font:16px/1.5 system-ui,"Nirmala UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(120deg,#1b2a78,#2f62e6);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px #1b2a7840}
+  header b{flex:1;font-size:20px;letter-spacing:.3px}
   header select,header button{width:auto;margin:0;padding:6px;font-size:14px}
   main{max-width:560px;margin:auto;padding:12px}
   .wide{max-width:900px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
-  .tap{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
-  h2{font-size:17px;margin:14px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #14202e0d}
+  .tap{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit;border-left:5px solid var(--c,var(--line));transition:transform .12s}
+  .tap:hover{transform:translateY(-2px);box-shadow:0 6px 16px #14202e1a}
+  .s-quiet{--c:#c62828}.s-dropping{--c:#ef7d00}.s-growing{--c:#168a4a}.s-steady{--c:#2f62e6}.s-never{--c:#8a94a3}
+  .tiles{display:flex;gap:8px;margin-bottom:8px}
+  .tiles div{flex:1;background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;border-top:4px solid var(--c);box-shadow:0 2px 8px #14202e0d;font-size:12px;color:var(--mute)}
+  .tiles b{display:block;font-size:28px;line-height:1.2;color:var(--c)}
+  .mix{display:flex;height:14px;border-radius:7px;overflow:hidden}
+  .mix i{background:var(--c)}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
+  #map{height:300px;border-radius:10px;z-index:0}
+  h2{font-size:17px;margin:16px 0 8px}
   .mute{color:var(--mute);font-size:14px}
-  .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;text-transform:uppercase;background:#eef2f6}
-  .quiet,.dropping{color:var(--bad);background:#fdecea}
-  .growing{color:var(--ok);background:#e5f4ec}
-  .never{color:var(--warn);background:#fff3d6}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;text-transform:uppercase;color:#fff;background:var(--c,#8a94a3)}
   .flag{color:var(--warn);font-size:14px}
-  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:#fff;color:var(--ink)}
+  input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;background:#fff;color:var(--ink)}
   button{cursor:pointer}
   button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button{width:auto;padding:6px 10px;font-size:14px;margin:0}
-  .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
-  .bars{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:8px}
+  .chips button{width:auto;padding:6px 12px;font-size:14px;margin:0;border-radius:20px}
+  .chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .bars{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:8px}
   .bars div{flex:1;text-align:center;font-size:12px}
-  .bars i{display:block;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px}
+  .bars i{display:block;background:linear-gradient(#5b86f0,#2547d0);border-radius:6px 6px 0 0;min-height:2px}
+  .meter{background:var(--line);border-radius:6px;height:8px;min-width:80px}
+  .meter i{display:block;height:8px;border-radius:6px;background:var(--brand)}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
   .scroll{overflow-x:auto}
@@ -38,8 +49,10 @@
 </style>
 </head>
 <body>
-<header><b>Counter</b><select id="who" aria-label="BDM"></select><button id="mgr">Manager</button></header>
+<header><img src="icon.svg" alt="" width="30" height="30"><b>BeatMate</b><select id="lang" aria-label="Language"></select><select id="who" aria-label="BDM"></select><button id="mgr">Manager</button></header>
 <main id="main">Loading…</main>
+<script src="vendor/leaflet.js"></script>
+<script src="lang.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const main = $('#main');
@@ -54,25 +67,53 @@ async function api(path, body) {
   return j;
 }
 
-const card = o => `<button class="card tap" data-code="${esc(o.code)}">
-  <span class="tag ${esc(o.segment)}">${esc(o.segment)}</span> <b>${esc(o.name)}</b>
-  <div>${esc(o.reason)}</div>
-  <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${o.days_since == null ? 'never visited' : 'last logged ' + o.days_since + ' days ago'}${o.stake ? ' · ' + rupees(o.stake) + '/month at stake' : ''}</div>
-  ${o.flags.map(f => `<div class="flag">⚠ ${esc(f)}</div>`).join('')}</button>`;
+const SEGMENTS = ['quiet', 'dropping', 'growing', 'steady', 'never'];
+const COLOURS = {quiet: '#c62828', dropping: '#ef7d00', growing: '#168a4a', steady: '#2f62e6', never: '#8a94a3'};
+const tag = s => `<span class="tag s-${esc(s)}">${esc(t(s))}</span>`;
+const flags = list => list.map(f => `<div class="flag">⚠ ${esc(tSentence(f))}</div>`).join('');
+const bars = (values, months) => {
+  const max = Math.max(...values, 1);
+  return `<div class="bars">${values.map((u, i) => `<div>${u}<i style="height:${u / max * 75}px"></i>${esc(months[i].slice(5))}</div>`).join('')}</div>`;
+};
+
+const card = o => `<button class="card tap s-${esc(o.segment)}" data-code="${esc(o.code)}">
+  ${tag(o.segment)} <b>${esc(o.name)}</b>
+  <div>${esc(tSentence(o.reason))}</div>
+  <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.days_since == null ? t('never visited') : t('last logged {0} days ago', o.days_since))}${o.stake ? ' · ' + esc(t('{0}/month at stake', rupees(o.stake))) : ''}</div>
+  ${flags(o.flags)}</button>`;
+
+function drawMap(outlets) {
+  const located = outlets.filter(o => o.lat != null);
+  if (!located.length) return $('#map').remove();
+  const map = L.map('map', {scrollWheelZoom: false});
+  // Street tiles need internet; the dots still show without it.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap', maxZoom: 19}).addTo(map);
+  located.forEach(o => L.circleMarker([o.lat, o.lon], {radius: 7, weight: 1, color: '#fff', fillColor: COLOURS[o.segment], fillOpacity: .9})
+    .addTo(map).bindTooltip(esc(o.name)).on('click', () => showOutlet(o.code)));
+  map.fitBounds(located.map(o => [o.lat, o.lon]), {padding: [20, 20]});
+}
 
 async function showToday() {
   main.className = '';
   listData = await api('/api/today?bdm=' + encodeURIComponent(bdm));
   const c = listData.counts;
-  main.innerHTML = `<div class="card"><b>${c.quiet||0}</b> gone quiet · <b>${c.dropping||0}</b> dropping · <b>${listData.done}</b> visited this week
-    <div class="mute">As of ${esc(setup.asOf)}. Ordered by money at stake and time since last visit.</div></div>
-    <input id="find" placeholder="Search all my outlets (name, code, town)">
+  const total = listData.all.length || 1;
+  const tile = (n, label, colour) => `<div style="--c:${colour}"><b>${n}</b>${esc(t(label))}</div>`;
+  main.innerHTML = `<div class="tiles">${tile(c.quiet || 0, 'gone quiet', COLOURS.quiet)}${tile(c.dropping || 0, 'dropping', COLOURS.dropping)}${tile(listData.done, 'visited this week', COLOURS.growing)}</div>
+    <p class="mute">${esc(t('As of'))} ${esc(setup.asOf)}</p>
+    <input id="find" placeholder="${esc(t('Search all my outlets (name, code, town)'))}">
     <div id="results"></div>
-    <h2>Go to these first</h2>${listData.today.map(card).join('')}`;
+    <h2>${esc(t('Go to these first'))}</h2>${listData.today.map(card).join('')}
+    <h2>${esc(t('My territory'))}</h2>
+    <div class="card"><div id="map"></div><div class="mute">${esc(t('Tap a dot to open the outlet'))}</div>
+      <div class="mix">${SEGMENTS.map(s => `<i class="s-${s}" style="width:${100 * (c[s] || 0) / total}%"></i>`).join('')}</div>
+      <div class="legend">${SEGMENTS.map(s => `<span class="s-${s}">${esc(t(s))} ${c[s] || 0}</span>`).join('')}</div></div>
+    <div class="card"><b>${esc(t('Units billed per month'))}</b>${bars(listData.trend, listData.months)}</div>`;
+  drawMap(listData.all);
   $('#find').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
     $('#results').innerHTML = q.length < 2 ? '' : listData.all
-      .filter(o => (o.name + o.code + o.town).toLowerCase().includes(q)).slice(0, 10).map(card).join('') || '<p class="mute">No match</p>';
+      .filter(o => (o.name + o.code + o.town).toLowerCase().includes(q)).slice(0, 10).map(card).join('') || `<p class="mute">${esc(t('No match'))}</p>`;
   };
   scrollTo(0, 0);
 }
@@ -80,11 +121,11 @@ async function showToday() {
 function lastTime(previous) {
   if (!previous.length) return '';
   const v = previous[0];
-  return `<div class="card" style="border-color:var(--brand)"><b>Last time (${esc(v.saved.slice(0,10))})</b>
-    <div>Holding them back: ${esc(v.blocker || '—')}</div>
-    <div>We promised: <b>${esc(v.action || '—')}</b></div>
-    <div class="mute">Next order discussed: ${esc(v.nextUnits || '—')} units · collected ${rupees(v.collected || 0)}</div>
-    <div class="mute">Start by telling the owner what happened to that promise.</div></div>`;
+  return `<div class="card" style="border-color:var(--brand)"><b>${esc(t('Last time ({0})', v.saved.slice(0, 10)))}</b>
+    <div>${esc(t('What is holding them back?'))} ${esc(t(v.blocker || '—'))}</div>
+    <div>${esc(t('We promised'))}: <b>${esc(v.action || '—')}</b></div>
+    <div class="mute">${esc(t('Next order (units)'))}: ${esc(v.nextUnits || '—')} · ${esc(t('Amount collected (₹)'))}: ${rupees(v.collected || 0)}</div>
+    <div class="mute">${esc(t('Start by telling the owner what happened to that promise.'))}</div></div>`;
 }
 
 async function showOutlet(code) {
@@ -93,35 +134,35 @@ async function showOutlet(code) {
   const saved = JSON.parse(localStorage.getItem(draftKey) || '{}');
   const d = {checks: o.checklist.map(() => ''), started: new Date().toISOString(), ...saved};
   const keep = () => localStorage.setItem(draftKey, JSON.stringify(d));
-  const max = Math.max(...o.units, 1);
   const diff = o.units.at(-1) - o.units.at(-2);
   const chips = (name, options, current) => `<div class="chips" data-name="${name}">${options.map(x =>
-    `<button type="button" data-v="${esc(x)}" aria-pressed="${x === current}">${esc(x)}</button>`).join('')}</div>`;
+    `<button type="button" data-v="${esc(x)}" aria-pressed="${x === current}">${esc(t(x))}</button>`).join('')}</div>`;
 
-  main.innerHTML = `<button id="back">← Back</button>
-  <div class="card"><span class="tag ${esc(o.segment)}">${esc(o.segment)}</span> <b>${esc(o.name)}</b>
+  main.innerHTML = `<button id="back">${esc(t('← Back'))}</button>
+  <div class="card">${tag(o.segment)} <b>${esc(o.name)}</b>
     <div>${esc(o.owner)}${o.phone ? ` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>` : ''}</div>
-    <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.town)} · Credit: ${esc(o.credit)}</div>
-    ${o.flags.map(f => `<div class="flag">⚠ ${esc(f)}</div>`).join('')}</div>
+    <div class="mute">${esc(o.code)} · ${esc(o.type)} · ${esc(o.town)} · ${esc(t('Credit'))}: ${esc(o.credit)}</div>
+    <div>${esc(tSentence(o.reason))}</div>
+    ${flags(o.flags)}</div>
   ${lastTime(o.previous)}
-  <div class="card"><b>July: ${o.units.at(-1)} units</b> <span class="mute">June: ${o.units.at(-2)} (${diff >= 0 ? '+' : ''}${diff})</span>
-    <div class="bars">${o.units.map((u, i) => `<div>${u}<i style="height:${u / max * 70}px"></i>${esc(o.months[i].slice(5))}</div>`).join('')}</div></div>
-  <h2>Talk through these ${o.checklist.length}</h2>
-  ${o.checklist.map((t, i) => `<div class="card">${i + 1}. ${esc(t)}${chips('check' + i, ['Fine', 'Problem', 'Not discussed'], d.checks[i])}</div>`).join('')}
-  <div class="card"><b>What is holding them back?</b>${chips('blocker', setup.blockers, d.blocker)}
-    <label>What will we do about it?<textarea id="action" maxlength="300">${esc(d.action)}</textarea></label>
-    <label>Amount collected (₹)<input id="collected" type="number" min="0" value="${esc(d.collected)}"></label>
-    <label>Next order (units)<input id="nextUnits" type="number" min="0" value="${esc(d.nextUnits)}"></label>
-    <label>Note<input id="note" maxlength="300" value="${esc(d.note)}"></label></div>
-  <div class="card"><b>Owner confirms</b>
-    <div class="mute">The owner reads you the code sent to their phone.</div>
-    <button type="button" id="send" ${o.phone ? '' : 'disabled'}>Send code to owner</button>
+  <div class="card"><b>${esc(t('July: {0} units', o.units.at(-1)))}</b> <span class="mute">${esc(t('June: {0}', o.units.at(-2)))} (${diff >= 0 ? '+' : ''}${diff})</span>
+    ${bars(o.units, o.months)}</div>
+  <h2>${esc(t('Talk through these {0}', o.checklist.length))}</h2>
+  ${o.checklist.map((item, i) => `<div class="card">${i + 1}. ${esc(t(item))}${chips('check' + i, ['Fine', 'Problem', 'Not discussed'], d.checks[i])}</div>`).join('')}
+  <div class="card"><b>${esc(t('What is holding them back?'))}</b>${chips('blocker', setup.blockers, d.blocker)}
+    <label>${esc(t('What will we do about it?'))}<textarea id="action" maxlength="300">${esc(d.action)}</textarea></label>
+    <label>${esc(t('Amount collected (₹)'))}<input id="collected" type="number" min="0" value="${esc(d.collected)}"></label>
+    <label>${esc(t('Next order (units)'))}<input id="nextUnits" type="number" min="0" value="${esc(d.nextUnits)}"></label>
+    <label>${esc(t('Note'))}<input id="note" maxlength="300" value="${esc(d.note)}"></label></div>
+  <div class="card"><b>${esc(t('Owner confirms'))}</b>
+    <div class="mute">${esc(t('The owner reads you the code sent to their phone.'))}</div>
+    <button type="button" id="send" ${o.phone ? '' : 'disabled'}>${esc(t('Send code to owner'))}</button>
     <div id="demo" class="flag"></div>
-    <input id="code" inputmode="numeric" maxlength="4" placeholder="4-digit code">
-    <label class="mute">No code? Say why (saved as unconfirmed)
-      <select id="noCodeReason"><option value="">—</option>${setup.noCodeReasons.map(r => `<option ${r === d.noCodeReason ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+    <input id="code" inputmode="numeric" maxlength="4" placeholder="${esc(t('4-digit code'))}">
+    <label class="mute">${esc(t('No code? Say why (saved as unconfirmed)'))}
+      <select id="noCodeReason"><option value="">—</option>${setup.noCodeReasons.map(r => `<option value="${esc(r)}" ${r === d.noCodeReason ? 'selected' : ''}>${esc(t(r))}</option>`).join('')}</select></label>
     <div id="err" class="error"></div>
-    <button type="button" class="primary" id="save">Save visit</button></div>
+    <button type="button" class="primary" id="save">${esc(t('Save visit'))}</button></div>
   <details class="card"><summary>Past log entries (${o.history.length})</summary>${o.history.map(h =>
     `<div class="mute">${esc(h.date)} ${esc(h.time)} · ${esc(h.bdm)} · ${esc(h.minutes || '?')} min · ${esc(h.purpose)} · ${esc(h.remarks)}</div>`).join('')}</details>
   <details class="card"><summary>Supplied row, before cleaning</summary><table>${Object.entries(o.raw).map(([k, v]) =>
@@ -139,8 +180,8 @@ async function showOutlet(code) {
   $('#send').onclick = async () => {
     try {
       const r = await api('/api/code', {outlet: code});
-      $('#demo').textContent = `DEMO ONLY: the owner's phone would show ${r.demoCode}`;
-    } catch (e) { $('#err').textContent = e.message; }
+      $('#demo').textContent = t("DEMO ONLY: the owner's phone would show {0}", r.demoCode);
+    } catch (e) { $('#err').textContent = t(e.message); }
   };
   $('#save').onclick = async () => {
     $('#err').textContent = '';
@@ -149,9 +190,9 @@ async function showOutlet(code) {
       const r = await api('/api/visits', {...d, outlet: code, bdm: o.bdm, code: $('#code').value, distance: await distanceFrom(o)});
       localStorage.removeItem(draftKey);
       await showToday();
-      main.insertAdjacentHTML('afterbegin', `<div class="card"><b>Saved ${r.confirmed ? '✔ owner confirmed' : '(unconfirmed)'}</b></div>`);
+      main.insertAdjacentHTML('afterbegin', `<div class="card"><b>${esc(t(r.confirmed ? 'Saved ✔ owner confirmed' : 'Saved (unconfirmed)'))}</b></div>`);
     } catch (e) {
-      $('#err').textContent = e.message === 'Failed to fetch' ? 'No network. Your draft is kept on this phone; try again.' : e.message;
+      $('#err').textContent = t(e.message === 'Failed to fetch' ? 'No network. Your draft is kept on this phone; try again.' : e.message);
       $('#save').disabled = false;
     }
   };
@@ -173,10 +214,10 @@ async function showManager() {
   main.innerHTML = `<button id="back">← Back to BDM view</button>
   <h2>BDMs</h2><div class="card scroll"><table>
     <tr><th>BDM</th><th>Old log: visits</th><th>% on priority outlets*</th><th>Overlapping check-ins</th><th>New visits</th><th>Owner confirmed</th></tr>
-    ${m.bdms.map(b => `<tr><td>${esc(b.name)}<div class="mute">${esc(b.territory)}</div></td><td>${b.logged}</td><td>${b.on_priority}%</td><td>${b.overlaps}</td><td>${b.new}</td><td>${b.confirmed}</td></tr>`).join('')}
+    ${m.bdms.map(b => `<tr><td>${esc(b.name)}<div class="mute">${esc(b.territory)}</div></td><td>${b.logged}</td><td>${b.on_priority}%<div class="meter"><i style="width:${b.on_priority}%"></i></div></td><td>${b.overlaps}</td><td>${b.new}</td><td>${b.confirmed}</td></tr>`).join('')}
     </table><p class="mute">*Top fifth of the territory's outlets by money at stake today. An overlap is a check-in before the previous visit ended. It is a reason to ask, not proof of false entry.</p></div>
   <h2>Visits saved in this app</h2>${m.recent.map(v => `<div class="card"><b>${esc(v.outlet_name)}</b> · ${esc(v.bdm_name)}
-    <span class="tag ${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed: ' + esc(v.noCodeReason)}</span>
+    <span class="tag s-${v.confirmed ? 'growing' : 'never'}">${v.confirmed ? 'owner confirmed' : 'unconfirmed: ' + esc(v.noCodeReason)}</span>
     <div>${esc(v.blocker || '—')} → ${esc(v.action || '—')}</div>
     <div class="mute">${esc(v.saved.replace('T', ' '))} · next order ${esc(v.nextUnits || '—')} · collected ${rupees(v.collected || 0)}${v.distance != null ? ' · ' + esc(v.distance) + ' m from recorded location' : ''} · problems marked: ${(v.checks || []).filter(x => x === 'Problem').length}, not discussed: ${(v.checks || []).filter(x => x === 'Not discussed').length}</div></div>`).join('') || '<p class="mute">None yet.</p>'}`;
   $('#back').onclick = showToday;
@@ -191,8 +232,18 @@ main.onclick = e => { const c = e.target.closest('[data-code]'); if (c) showOutl
   $('#who').value = bdm;
   $('#who').onchange = e => { bdm = e.target.value; localStorage.setItem('bdm', bdm); showToday(); };
   $('#mgr').onclick = showManager;
+  $('#lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('#lang').value = lang;
+  $('#mgr').textContent = t('Manager');
+  $('#lang').onchange = e => {
+    lang = e.target.value; localStorage.setItem('lang', lang);
+    $('#mgr').textContent = t('Manager');
+    showToday();
+  };
   // ?outlet=OA0215 opens one outlet directly.
-  const wanted = new URLSearchParams(location.search).get('outlet');
+  const params = new URLSearchParams(location.search);
+  if (LANGS[params.get('lang')]) { lang = params.get('lang'); $('#lang').value = lang; }
+  const wanted = params.get('outlet');
   if (wanted) showOutlet(wanted); else showToday();
 })();
 </script>
