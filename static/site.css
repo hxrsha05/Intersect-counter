@@ -19,9 +19,9 @@ nav a.link:hover{color:#fff}
 .beams i:nth-child(3){left:64%;background:linear-gradient(#4b5cf000,#4b5cf0dd 48%,#4b5cf000);animation-duration:17s;animation-delay:-9s}
 @keyframes silk{0%{transform:translate3d(-170px,-30px,0) rotate(48deg) scaleY(.85);opacity:.35}50%{transform:translate3d(30px,40px,0) rotate(34deg) scaleY(1.12);opacity:.85}100%{transform:translate3d(190px,-10px,0) rotate(24deg) scaleY(.95);opacity:.5}}
 .line{display:block;overflow:hidden;padding:0 .08em .14em;margin-bottom:-.14em}
-.w{display:inline-block;transform-origin:0 100%;animation:reveal 7s cubic-bezier(.16,1,.3,1) infinite both;animation-delay:calc(.15s + var(--i)*.09s)}
+.w{display:inline-block;transform-origin:0 100%;animation:reveal 4s cubic-bezier(.16,1,.3,1) infinite both;animation-delay:calc(.15s + var(--i)*.09s)}
 .accent{background:linear-gradient(100deg,#ff8a7a,#b98cff 55%,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes reveal{0%{transform:translateY(125%) rotate(5deg)}17%,84%{transform:none}93%,100%{transform:translateY(-135%)}}
+@keyframes reveal{0%{transform:translateY(125%) rotate(5deg)}24%,83%{transform:none}94%,100%{transform:translateY(-135%)}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .hero .sub,.hero .actions{animation:rise 1s cubic-bezier(.16,1,.3,1) .85s both}
 h1{font-size:clamp(38px,6.2vw,70px);font-weight:550;line-height:1.1;letter-spacing:-.042em;margin:0 0 22px}
